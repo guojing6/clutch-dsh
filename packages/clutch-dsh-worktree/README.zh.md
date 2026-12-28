@@ -58,6 +58,10 @@ dsh plugin --profile web add /absolute/path/to/clutch-dsh/packages/clutch-dsh-wo
 点击 Workspace 标题栏中的分支按钮，打开 Workspace 下的 Local/Main 或 Worktree 分组，
 选择会话继续对话。点击 Worktree 面板标题栏的退出按钮即可返回 Workspace 导航。
 
+默认情况下，当前 Workspace 是 Git 仓库时（包括已初始化但尚无首次提交或本地分支的仓库）
+会自动打开 Worktree；非 Git Workspace 保持 DSH 原生导航，仍可通过分支按钮手动进入 Worktree。
+手动切换过模式后，选择会保存在当前浏览器中，不再自动改变。
+
 如果折叠后仍有窄栏，可用窄栏中的分支按钮进入或退出 Worktree。在窄屏 Web、macOS 桌面端，
 以及使用原生标题栏的 Windows 桌面端，折叠会完全收起侧栏。先用 DSH 的侧栏开关重新展开，
 即可使用标题栏中的按钮。

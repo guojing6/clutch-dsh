@@ -52,6 +52,9 @@ Worktree 不会下载 Forge，也不会覆盖单独关闭的组件。创建 Sess
 
 ### 打开 Worktree 模式
 
+侧栏默认按当前 Workspace 自动选择模式：当前 Session 所属 Workspace 检测到 Git 仓库时（包括已初始化但尚无首次提交或本地分支的仓库）自动进入 Worktree 模式；非 Git、目录缺失、Git 未安装或读取失败时保持 DSH 原生模式。没有当前 Session 时按最近使用的 Workspace 判定，其次使用第一个 Workspace。读取完成前保持原生模式，避免非 Git Workspace 短暂进入 Worktree。
+用户手动切换模式后，以手动选择为准并保存在当前浏览器的 `clutch-dsh-worktree.view-mode` 中，不再随 Workspace 切换自动改变；非 Git Workspace 仍可从入口手动进入 Worktree 模式查看初始化指引。旧偏好中已保存的 Worktree 模式保留为手动选择；旧的默认 `workspace-session` 偏好会迁移为自动判定。
+
 宿主提供原生 section-scroller 契约时，Worktree 使用与 Workspace 列表相同的原生滚动布局、
 滚动条皮肤和稳定滚动条占位。行内容保持相同的水平边距，滚动条位于 Sidebar 右缘内 2px。
 缺少该能力的宿主保留原来的悬浮滚动条。
@@ -205,7 +208,8 @@ checkout（包括精确 Tag 或游离 Commit）创建新分支。Main 会显示�
 创建使用选择时显示的 commit；提交前 HEAD 已变化时，以 `WORKTREE_STATE_CONFLICT` 拒绝创建，
 请刷新弹窗并重新选择来源。
 每次打开**新建 Worktree**，弹窗都会先检查所选 Workspace，再启用创建。目录已移走时显示目录缺失提示，恢复目录并重新打开即可继续。
-Git 配置无效等读取故障会显示错误并提供重试入口，原始 Git 诊断可在**报错与修复**中查看。只有 Git 确认仓库尚未完成初始化时，弹窗才提供相应的初始化命令。
+Git 配置无效等读取故障会显示错误并提供重试入口，原始 Git 诊断可在**报错与修复**中查看。只有 Git 确认仓库尚未完成初始化时，弹窗才提供相应的初始化命令；这些命令不依赖 shell 特有的文件写入语法，可在 Windows 和 POSIX 终端中直接执行。
+导入页在读取候选前执行同样的就绪检查。当 Git 不可用、Workspace 不是仓库、仓库没有首次提交或目录缺失时，导入页显示对应的就绪指引且不发送候选读取请求。仅缺少本地分支时仍可导入已有 Worktree。当选中的 Workspace 重新读取后就绪时，导入页会自动加载候选，无需再次切换标签页。
 
 如果 Workspace 位于仓库子目录，其 Worktree 会保留相同的相对目录。例如，位于
 `/repo/packages/app` 的 Workspace 使用 `<worktree-root>/packages/app` 作为新 Session 的

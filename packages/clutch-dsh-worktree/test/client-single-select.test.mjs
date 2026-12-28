@@ -491,7 +491,7 @@ test('loading does not block opening, hide retained rows, reset search or allow 
 
 function registrationProps() {
   return { t: (name) => en[name], workspace: { workspaceId: 'ws', title: 'Repo', path: '/repo' },
-    view: undefined, canCreate: false, branchesLoading: true, mode: 'create',
+    view: undefined, canCreate: false, canImport: false, branchesLoading: true, mode: 'create',
     importCandidates: { status: 'idle', candidates: [] }, selectedBranch: '', newBranch: '',
     actionPending: false, onClose() {}, onModeChange() {}, onRetryImportCandidates() {},
     onSelectedBranchChange() {}, onSelectedImportPathChange() {}, onNewBranchChange() {}, onSubmit() {} };
@@ -546,7 +546,7 @@ test('registration keeps branch conflicts and import read failures in the dialog
     const h = harness();
     const error = { code: mode === 'create' ? 'WORKTREE_BRANCH_CONFLICT' : 'WORKTREE_NOT_FOUND', message: 'failure', retryable: true };
     let retries = 0;
-    const props = { ...registrationProps(), mode, canCreate: true, branchesLoading: false,
+    const props = { ...registrationProps(), mode, canCreate: true, canImport: true, branchesLoading: false,
       branchConflict: mode === 'create' ? error : undefined, newBranch: 'main',
       importCandidates: { status: 'error', candidates: [], error }, onRetryImportCandidates: () => { retries++; } };
     const node = h.render(['surface/components/dialogs', 'WorktreeCreateDialog'], props);
@@ -563,7 +563,8 @@ test('registration keeps branch conflicts and import read failures in the dialog
 test('import picker opens before candidate callback and updates in place', () => {
   const h = harness();
   const chosen = [];
-  const props = { ...registrationProps(), mode: 'import', onSelectedImportPathChange: (path) => chosen.push(path) };
+  const props = { ...registrationProps(), mode: 'import', canImport: true,
+    onSelectedImportPathChange: (path) => chosen.push(path) };
   const render = () => h.render(['surface/components/dialogs', 'WorktreeCreateDialog'], props);
   find(render(), (item) => item.props?.['aria-haspopup'] === 'dialog')[0].props.onClick();
   assert.equal(find(render(), (item) => item.props?.['data-single-select-loading'] !== undefined).length, 1);
@@ -573,6 +574,16 @@ test('import picker opens before candidate callback and updates in place', () =>
   assert.equal(search(node).props.value, 'checkout');
   options(node)[0].props.onClick();
   assert.deepEqual(chosen, ['/repo/checkout']);
+});
+
+test('import tab shows Workspace setup guidance instead of the candidate picker when Git is not ready', () => {
+  const h = harness();
+  const props = { ...registrationProps(), mode: 'import', setupStatus: 'noRepository',
+    canCreate: false, canImport: false };
+  const node = h.render(['surface/components/dialogs', 'WorktreeCreateDialog'], props);
+  assert.ok(find(node, (item) => item.props?.children === en['worktree.setup.noRepository']).length);
+  assert.equal(find(node, (item) => item.props?.['data-worktree-readiness'] === 'noRepository').length, 1);
+  assert.equal(find(node, (item) => item.props?.['aria-haspopup'] === 'dialog').length, 0);
 });
 
 test('fetch is available with no remote rows, preserves selection, and restores its icon after two seconds', async (t) => {

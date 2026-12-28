@@ -756,14 +756,10 @@ test('selects the current branch and preserves a valid user selection', () => {
 test('returns setup commands for each Git readiness state', () => {
   assert.deepEqual(worktreeSetupCommands('noRepository'), [
     'git init',
-    'printf "# README\\n" > README.md',
-    'git add README.md',
-    'git commit -m "Initial commit"',
+    'git commit --allow-empty -m "Initial commit"',
   ]);
   assert.deepEqual(worktreeSetupCommands('noInitialCommit'), [
-    'printf "# README\\n" > README.md',
-    'git add README.md',
-    'git commit -m "Initial commit"',
+    'git commit --allow-empty -m "Initial commit"',
   ]);
   assert.deepEqual(worktreeSetupCommands('noLocalBranch'), ['git switch -c main']);
   assert.deepEqual(worktreeSetupCommands('gitNotInstalled'), []);

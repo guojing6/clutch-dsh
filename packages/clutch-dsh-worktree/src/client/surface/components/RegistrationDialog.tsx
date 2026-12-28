@@ -16,6 +16,7 @@ type Input = {
     | 'modalView'
     | 'modalSetupStatus'
     | 'modalCanCreate'
+    | 'modalImportReady'
     | 'closeWorktreeCreator'
     | 'changeWorktreeModalMode'
     | 'loadImportCandidates'
@@ -57,6 +58,7 @@ export function RegistrationDialog({
     modalView,
     modalSetupStatus,
     modalCanCreate,
+    modalImportReady,
     closeWorktreeCreator,
     changeWorktreeModalMode,
     loadImportCandidates,
@@ -122,6 +124,7 @@ export function RegistrationDialog({
         readError={modalReadError}
         setupStatus={modalSetupStatus}
         canCreate={modalCanCreate}
+        canImport={modalImportReady}
         branchesLoading={modalReadLoading || modalView === undefined}
         mode={worktreeModalMode}
         importCandidates={importCandidates}

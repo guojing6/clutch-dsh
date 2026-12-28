@@ -400,6 +400,24 @@ function completedWithExitCode(error: unknown, code: number): error is GitComman
     !error.timedOut && !error.aborted && !error.outputTruncated && !error.processTreeDidNotExit;
 }
 
+// Git uses exit 128 for both repository discovery and configuration errors.
+// Only the stable discovery diagnostics are normalized to dedicated codes.
+function isNotGitRepositoryFailure(error: unknown): error is GitCommandError {
+  return completedWithExitCode(error, 128) &&
+    /^fatal: not a git repository \(or any (?:of the parent directories|parent up to mount point [^\n]+)\)/u.test(error.stderr);
+}
+
+function isNotWorkTreeFailure(error: unknown): error is GitCommandError {
+  return completedWithExitCode(error, 128) &&
+    /^fatal: this operation must be run in a work tree(?:\r?\n|$)/u.test(error.stderr);
+}
+
+function notGitRepositoryError(error: GitCommandError, workspaceRoot: string): WorktreeProviderError {
+  return providerError('WORKSPACE_NOT_GIT_REPOSITORY', `Workspace is not a Git repository: ${workspaceRoot}`, {
+    ...gitDetails(error),
+  });
+}
+
 function missingGitError(
   operation: string,
   error: GitCommandError,
@@ -419,12 +437,14 @@ function missingGitError(
 }
 
 /*
- * 普通 Git 子命令失败统一归一化为 `GIT_OPERATION_FAILED`；仓库无效和缺少首个 commit
- * 则由 `validateRepository` 使用更具体、可操作的错误 code。
+ * 普通 Git 子命令失败统一归一化为 `GIT_OPERATION_FAILED`；仓库无效由
+ * `validateRepository` 与 `resolveRepositoryRoot` 使用更具体、可操作的错误 code，
+ * 缺少首个 commit 则由 `validateRepository` 使用专用错误 code。
  *
  * Ordinary Git subcommand failures normalize to `GIT_OPERATION_FAILED`;
- * `validateRepository` reserves more actionable codes for an invalid
- * repository and a missing initial commit.
+ * `validateRepository` and `resolveRepositoryRoot` reserve a more actionable
+ * code for an invalid repository, and `validateRepository` distinguishes a
+ * missing initial commit.
  */
 function operationError(
   operation: string,
@@ -619,13 +639,9 @@ export class LocalGitAdapter implements GitWorktreeAdapter {
         options,
       );
     } catch (error) {
-      // Git uses exit 128 for both repository discovery and configuration errors.
       // The runner sets LC_ALL=C for both subprocess implementations.
-      if (completedWithExitCode(error, 128) &&
-          /^fatal: not a git repository \(or any (?:of the parent directories|parent up to mount point [^\n]+)\)/u.test(error.stderr)) {
-        throw providerError('WORKSPACE_NOT_GIT_REPOSITORY', `Workspace is not a Git repository: ${workspaceRoot}`, {
-          ...gitDetails(error),
-        });
+      if (isNotGitRepositoryFailure(error)) {
+        throw notGitRepositoryError(error, workspaceRoot);
       }
       throw operationError('validate repository', workspaceRoot, undefined, undefined, error);
     }
@@ -681,6 +697,14 @@ export class LocalGitAdapter implements GitWorktreeAdapter {
         : path.resolve(workspaceRoot, repositoryRoot));
     } catch (error) {
       if (error instanceof WorktreeProviderError) throw error;
+      if (isNotGitRepositoryFailure(error)) {
+        throw notGitRepositoryError(error, workspaceRoot);
+      }
+      if (isNotWorkTreeFailure(error)) {
+        throw providerError('WORKSPACE_NOT_GIT_REPOSITORY', `Workspace is not a Git work tree: ${workspaceRoot}`, {
+          ...gitDetails(error),
+        });
+      }
       throw operationError('resolve repository root', workspaceRoot, undefined, undefined, error);
     }
   }

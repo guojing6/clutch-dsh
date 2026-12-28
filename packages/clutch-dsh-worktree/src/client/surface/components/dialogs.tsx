@@ -258,6 +258,7 @@ export function WorktreeCreateDialog({
   readError,
   setupStatus,
   canCreate,
+  canImport,
   branchesLoading = view === undefined && setupStatus === undefined && readError === undefined,
   pickerKey,
   mode,
@@ -281,6 +282,22 @@ export function WorktreeCreateDialog({
   if (workspace === undefined) return null;
   const setupCommands = setupStatus === undefined ? [] : worktreeSetupCommands(setupStatus);
   const importing = mode === 'import';
+  const readinessContent = (
+    <div
+      className={styles.gitReadiness}
+      data-worktree-readiness={setupStatus ?? 'loading'}
+      role="status"
+    >
+      <p className={styles.message}>
+        {setupStatus === undefined ? t('status.loading') : worktreeSetupMessage(setupStatus, t)}
+      </p>
+      {setupCommands.length > 0 && (
+        <pre className={styles.commandBlock} aria-label={t('worktree.setup.commands')}>
+          {setupCommands.join('\n')}
+        </pre>
+      )}
+    </div>
+  );
   const branchOptions = [
     ...(view?.checkout?.currentHead !== undefined
       ? [{
@@ -293,7 +310,7 @@ export function WorktreeCreateDialog({
     ...(view?.branches ?? []),
   ];
   const importBlocked =
-    actionPending || importCandidates.status === 'loading' || selectedImportPath === undefined;
+    actionPending || !canImport || importCandidates.status !== 'ready' || selectedImportPath === undefined;
 
   return (
     <Modal
@@ -361,48 +378,50 @@ export function WorktreeCreateDialog({
             {t('worktree.tabImport')}
           </button>
         </div>
-        {importing ? (
-          <div className={styles.worktreeImportCandidates} role="tabpanel">
-            {importCandidates.status === 'error' && (
-              <div className={styles.recoveryActions}>
-                <p role="status">{formatWorktreeViewError(importCandidates.error, t)}</p>
-                <Button variant="outline" disabled={actionPending} onClick={onRetryImportCandidates}>{t('action.retry')}</Button>
-                <ErrorRecovery origin="inline"
-                  error={importCandidates.error}
-                  t={t}
-                  scope={'import:' + workspace.workspaceId}
-                  context={t('settings.import') + ' · ' + workspace.title + ' · ' + workspace.path}
-                  actions={[{ label: t('action.retry'), disabled: actionPending, onClick: onRetryImportCandidates }]}
-                />
-              </div>
-            )}
-            {importCandidates.candidates.length === 0 && importCandidates.status === 'ready' && (
-              <p className={styles.message}>{t('worktree.importEmpty')}</p>
-            )}
-            <div className={styles.modalField}>
-              {t('worktree.tabImport')}
-              <WorktreeSelector
-                key={pickerKey}
-                t={t}
-                candidates={importCandidates.candidates}
-                value={selectedImportPath ?? ''}
-                disabled={actionPending}
-                loading={importCandidates.status === 'idle' || importCandidates.status === 'loading'}
-                onChange={onSelectedImportPathChange}
-              />
-            </div>
-          </div>
-        ) : readError !== undefined ? (
+        {readError !== undefined ? (
           <div className={styles.gitReadiness} data-worktree-readiness="error">
             <p role="status">{formatWorktreeViewError(readError, t)}</p>
             {readError.retryable && onRetry && (
               <Button variant="outline" disabled={actionPending} onClick={onRetry}>{t('action.retry')}</Button>
             )}
             <ErrorRecovery error={readError} t={t} scope={'modal-read:' + workspace.workspaceId}
-              context={t('settings.create') + ' · ' + workspace.title + ' · ' + workspace.path}
+              context={(importing ? t('settings.import') : t('settings.create')) + ' · ' + workspace.title + ' · ' + workspace.path}
               actions={readError.retryable && onRetry !== undefined
                 ? [{ label: t('action.retry'), disabled: actionPending, onClick: onRetry }] : []} />
           </div>
+        ) : importing ? (
+          canImport ? (
+            <div className={styles.worktreeImportCandidates} role="tabpanel">
+              {importCandidates.status === 'error' && (
+                <div className={styles.recoveryActions}>
+                  <p role="status">{formatWorktreeViewError(importCandidates.error, t)}</p>
+                  <Button variant="outline" disabled={actionPending} onClick={onRetryImportCandidates}>{t('action.retry')}</Button>
+                  <ErrorRecovery origin="inline"
+                    error={importCandidates.error}
+                    t={t}
+                    scope={'import:' + workspace.workspaceId}
+                    context={t('settings.import') + ' · ' + workspace.title + ' · ' + workspace.path}
+                    actions={[{ label: t('action.retry'), disabled: actionPending, onClick: onRetryImportCandidates }]}
+                  />
+                </div>
+              )}
+              {importCandidates.candidates.length === 0 && importCandidates.status === 'ready' && (
+                <p className={styles.message}>{t('worktree.importEmpty')}</p>
+              )}
+              <div className={styles.modalField}>
+                {t('worktree.tabImport')}
+                <WorktreeSelector
+                  key={pickerKey}
+                  t={t}
+                  candidates={importCandidates.candidates}
+                  value={selectedImportPath ?? ''}
+                  disabled={actionPending}
+                  loading={importCandidates.status === 'idle' || importCandidates.status === 'loading'}
+                  onChange={onSelectedImportPathChange}
+                />
+              </div>
+            </div>
+          ) : readinessContent
         ) : canCreate || (branchesLoading && setupStatus === undefined) ? (
           <>
             <div className={styles.modalField}>
@@ -438,22 +457,7 @@ export function WorktreeCreateDialog({
             {branchConflict && <ErrorRecovery origin="inline" error={branchConflict} t={t} scope={'create-branch:' + workspace.workspaceId}
               context={workspace.title + ' · ' + newBranch} />}
           </>
-        ) : (
-          <div
-            className={styles.gitReadiness}
-            data-worktree-readiness={setupStatus ?? 'loading'}
-            role="status"
-          >
-            <p className={styles.message}>
-              {setupStatus === undefined ? t('status.loading') : worktreeSetupMessage(setupStatus, t)}
-            </p>
-            {setupCommands.length > 0 && (
-              <pre className={styles.commandBlock} aria-label={t('worktree.setup.commands')}>
-                {setupCommands.join('\n')}
-              </pre>
-            )}
-          </div>
-        )}
+        ) : readinessContent}
       </div>
     </Modal>
   );

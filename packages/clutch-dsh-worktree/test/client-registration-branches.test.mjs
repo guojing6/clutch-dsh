@@ -277,6 +277,75 @@ test('switching registration tabs retains the dialog shell and retires prior bra
   assert.notEqual(render().dialogKey, initial.dialogKey, 'batched close/reopen starts a new dialog lifetime');
 });
 
+test('import waits for Workspace readiness, loads candidates once, and blocks non-ready submissions', async () => {
+  let importCalls = 0;
+  let importWorktreeCalls = 0;
+  const { render, workspace, props, projection } = await harness();
+  props.manager.listImportCandidates = async () => {
+    importCalls += 1;
+    return [{ absolutePath: '/repo/feature', branch: 'feature' }];
+  };
+  props.manager.importWorktree = async () => {
+    importWorktreeCalls += 1;
+    return { workspaceId: 'ws', worktreeId: 'imported', absolutePath: '/repo/feature', branch: 'feature', status: 'active' };
+  };
+
+  render().registration.openWorktreeCreator(workspace);
+  render();
+  let current = render();
+  current.registrationState.setModalReadLoading(true);
+  current.dialog.onModeChange('import');
+  current = render();
+  await Promise.resolve();
+  assert.equal(current.dialog.canImport, false, 'candidate reads must wait for the modal revalidation');
+  assert.equal(importCalls, 0);
+
+  current = render();
+  current.registrationState.setModalReadLoading(false);
+  current = render();
+  assert.equal(current.dialog.canImport, true);
+  assert.equal(importCalls, 1, 'a ready Workspace loads candidates as soon as the tab is visible');
+  await Promise.resolve();
+  current = render();
+  assert.equal(current.dialog.importCandidates.status, 'ready');
+  assert.deepEqual(current.dialog.importCandidates.candidates, [
+    { absolutePath: '/repo/feature', branch: 'feature' },
+  ]);
+  render();
+  await Promise.resolve();
+  assert.equal(importCalls, 1, 'later renders must not repeat the candidate read');
+
+  current.registrationState.setSelectedImportPath('/repo/feature');
+  current = render();
+  current.registrationState.modalReadViewRef.current = {
+    ...projection,
+    readiness: {
+      status: 'noRepository',
+      error: { code: 'WORKSPACE_NOT_GIT_REPOSITORY', message: 'not a git repository', details: {} },
+    },
+  };
+  current = render();
+  assert.equal(current.dialog.canImport, false);
+  assert.equal(current.dialog.setupStatus, 'noRepository');
+  await current.registration.submitWorktree();
+  assert.equal(importWorktreeCalls, 0, 'unready import submissions must not reach the Host');
+
+  projection.readiness = {
+    status: 'noRepository',
+    error: { code: 'WORKSPACE_NOT_GIT_REPOSITORY', message: 'not a git repository', details: {} },
+  };
+  importCalls = 0;
+  render().registration.openWorktreeCreator(workspace);
+  render();
+  current = render();
+  current.dialog.onModeChange('import');
+  current = render();
+  await Promise.resolve();
+  assert.equal(current.dialog.canImport, false);
+  assert.equal(current.dialog.setupStatus, 'noRepository');
+  assert.equal(importCalls, 0, 'a non-Git Workspace must not issue a candidate read');
+});
+
 for (const operation of ['onLoadBranches', 'onFetchBranches']) {
   for (const outcome of ['success', 'failure']) {
     for (const replacement of ['reopen', 'owner-reopen', 'manager', 'tab']) {

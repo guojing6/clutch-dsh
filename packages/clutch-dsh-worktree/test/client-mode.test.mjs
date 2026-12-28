@@ -6,6 +6,8 @@ import { openWorktreeSession } from '../lib/client/view/navigation.js';
 const {
   WORKTREE_VIEW_MODE_STORAGE_KEY,
   effectiveViewMode,
+  isAutoViewMode,
+  isGitWorkspaceStatus,
   deriveRecentWorkspaceId,
   initialWorkspaceId,
   projectVirtualWorkspaceMembership,
@@ -53,13 +55,16 @@ function workspace(
   };
 }
 
-test('viewMode defaults to workspace-session and entering/exiting never changes current Session', () => {
+test('viewMode defaults to automatic workspace-session and entering/exiting never changes current Session', () => {
   storage.clear();
   return loadClientEntry().then(({ registrationsBySlot, fakeContext, openedSessions }) => {
     const store = registrationsBySlot.get('shell.overlay').options.store.create();
     assert.equal(store.getSnapshot().viewMode, 'workspace-session');
+    assert.equal(store.getSnapshot().autoMode, true);
+    assert.equal(isAutoViewMode(store.getSnapshot()), true);
     store.actions.setViewMode('worktree');
     assert.equal(store.getSnapshot().viewMode, 'worktree');
+    assert.equal(store.getSnapshot().autoMode, false);
     registrationsBySlot.get('shell.overlay').options.inject().openSession('session-entry');
     assert.deepEqual(openedSessions, ['session-entry']);
     const opened = [];
@@ -76,6 +81,7 @@ test('viewMode defaults to workspace-session and entering/exiting never changes 
     assert.equal(fakeContext.sessions.list.getSnapshot().current, 'session-current');
     store.actions.setViewMode('workspace-session');
     assert.equal(store.getSnapshot().viewMode, 'workspace-session');
+    assert.equal(store.getSnapshot().autoMode, false);
     assert.equal(fakeContext.sessions.list.getSnapshot().current, 'session-current');
   });
 });
@@ -87,11 +93,33 @@ test('viewMode persists locally and refresh rehydrates only the browser preferen
   first.actions.setViewMode('worktree');
 
   assert.equal(JSON.parse(storage.getItem(WORKTREE_VIEW_MODE_STORAGE_KEY)).viewMode, 'worktree');
+  assert.equal(JSON.parse(storage.getItem(WORKTREE_VIEW_MODE_STORAGE_KEY)).autoMode, false);
   const refreshedFixture = await loadClientEntry({ remote: {} });
   const refreshed = refreshedFixture.registrationsBySlot
     .get('shell.overlay')
     .options.store.create();
   assert.equal(refreshed.getSnapshot().viewMode, 'worktree');
+  assert.equal(refreshed.getSnapshot().autoMode, false);
+});
+
+test('legacy mode preferences migrate native to automatic selection and keep Worktree manual', async () => {
+  for (const [legacyMode, expectedAuto, expectedMode] of [
+    ['workspace-session', true, 'workspace-session'],
+    ['worktree', false, 'worktree'],
+  ]) {
+    storage.clear();
+    storage.setItem(WORKTREE_VIEW_MODE_STORAGE_KEY, JSON.stringify({
+      viewMode: legacyMode,
+      activityWindow: 'all',
+      activityWindows: ['today', '24h', '7d', 'all'],
+      showInactiveStructure: true,
+      keepDefaultWorkspaceVisible: true,
+    }));
+    const fixture = await loadClientEntry();
+    const store = fixture.registrationsBySlot.get('shell.overlay').options.store.create();
+    assert.equal(store.getSnapshot().viewMode, expectedMode);
+    assert.equal(isAutoViewMode(store.getSnapshot()), expectedAuto);
+  }
 });
 
 test('Worktree availability comes from the injected Connection Manager', async () => {
@@ -534,6 +562,15 @@ test('unavailable or degraded Worktree service falls back to the original view',
   assert.equal(effectiveViewMode('worktree', false), 'workspace-session');
   assert.equal(effectiveViewMode('workspace-session', false), 'workspace-session');
   assert.equal(effectiveViewMode('worktree', true), 'worktree');
+});
+
+test('Git repository readiness includes repositories without a commit or local branch', () => {
+  for (const status of ['ready', 'noLocalBranch', 'noInitialCommit']) {
+    assert.equal(isGitWorkspaceStatus(status), true, status);
+  }
+  for (const status of ['noRepository', 'gitNotInstalled', 'workspaceMissing', undefined]) {
+    assert.equal(isGitWorkspaceStatus(status), false, String(status));
+  }
 });
 
 test('Main follows the selected Workspace membership before removing Worktree-bound sessions', () => {

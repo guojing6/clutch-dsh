@@ -28,6 +28,7 @@ type Input = {
     | 'expandState'
     | 'sessionOrder'
     | 'sidebarSeat'
+    | 'resolvedViewMode'
   >;
 };
 
@@ -44,7 +45,7 @@ export function useSurfaceSources({ props }: Input) {
     sessionOrder,
   } = props;
   const preferredMode = useStore((state) => state.viewMode);
-  const mode = effectiveViewMode(preferredMode, available && manager !== undefined);
+  const mode = props.resolvedViewMode ?? effectiveViewMode(preferredMode, available && manager !== undefined);
   const sessions = useSessions((state) => state) as SessionListLike;
   // Root hook is absent on legacy clients; do not create a second unread owner.
   const sessionStatuses = useSessionStatus?.((state) => state);

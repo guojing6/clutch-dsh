@@ -240,6 +240,25 @@ async function createFixture(options = {}) {
   return { tempRoot, dshHome, workspaceRoot, repositoryRoot, sidecar, manager };
 }
 
+test('Git history on a non-repository Workspace reports actionable readiness diagnostics', async () => {
+  const fixture = await createFixture();
+  try {
+    await rm(path.join(fixture.repositoryRoot, '.git'), { recursive: true, force: true });
+    await assert.rejects(fixture.manager.listWorktreeCommits({
+      workspaceId: 'ws_dashboard', worktreeId: 'main:ws_dashboard',
+    }), (error) => {
+      assert.equal(error.code, 'WORKSPACE_NOT_GIT_REPOSITORY');
+      assert.deepEqual(error.details.gitArgs, ['rev-parse', '--show-toplevel']);
+      assert.equal(error.details.gitExitCode, 128);
+      assert.match(error.details.gitStderr, /fatal: not a git repository/);
+      return true;
+    });
+  } finally {
+    await fixture.manager.close();
+    await rm(fixture.tempRoot, { recursive: true, force: true });
+  }
+});
+
 test('saved remote identity survives colliding local refs appearing and disappearing', async () => {
   const fixture = await createFixture();
   try {
@@ -2668,5 +2687,4 @@ test('re-selecting an in-flight commit or file shares one failure diagnostic wit
     worktreeNotifications.dispose();
   }
 });
-
 

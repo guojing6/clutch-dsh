@@ -222,15 +222,11 @@ export function worktreeSetupCommands(
     case 'noRepository':
       return [
         'git init',
-        'printf "# README\\n" > README.md',
-        'git add README.md',
-        'git commit -m "Initial commit"',
+        'git commit --allow-empty -m "Initial commit"',
       ];
     case 'noInitialCommit':
       return [
-        'printf "# README\\n" > README.md',
-        'git add README.md',
-        'git commit -m "Initial commit"',
+        'git commit --allow-empty -m "Initial commit"',
       ];
     case 'noLocalBranch':
       return ['git switch -c main'];

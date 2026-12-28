@@ -59,6 +59,12 @@ Select the branch button in the Workspace header. Open a Workspace, choose its L
 Worktree group, and select a Session to continue the conversation. The exit button in the
 Worktree panel header returns you to Workspace navigation.
 
+By default, Worktree opens automatically when the current Workspace is a Git repository
+(including one without an initial commit or local branch yet). A non-Git Workspace stays in
+DSH's native navigation and can still be opened in Worktree mode from the branch button.
+After you switch modes manually, that choice is remembered in this browser and is not changed
+automatically.
+
 If collapsing the sidebar leaves a narrow rail, its branch button lets you enter or exit Worktree.
 In a narrow Web window, on macOS desktop, or on Windows with the native title bar, the sidebar
 closes completely. Use DSH’s sidebar toggle to reopen it and reach the header button.

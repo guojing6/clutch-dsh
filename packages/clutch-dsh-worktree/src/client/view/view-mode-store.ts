@@ -22,6 +22,7 @@ export function createWorktreeViewStore(): EngineStoreHandle<
   return defineStore({
     init: (): WorktreeViewState => ({
       viewMode: 'workspace-session',
+      autoMode: true,
       activityWindow: DEFAULT_ACTIVITY_WINDOW,
       activityWindows: [...DEFAULT_ACTIVITY_WINDOWS],
       showInactiveStructure: true,
@@ -31,6 +32,7 @@ export function createWorktreeViewStore(): EngineStoreHandle<
     actions: {
       setViewMode: (draft, mode: WorktreeViewState['viewMode']) => {
         draft.viewMode = mode;
+        draft.autoMode = false;
       },
       setActivityWindow: (draft, window: ActivityWindowId) => {
         // Normalize an older persisted payload that predates the visible set.

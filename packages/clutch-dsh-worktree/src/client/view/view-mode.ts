@@ -11,6 +11,13 @@ export const WORKTREE_VIEW_MODE_STORAGE_KEY = 'clutch-dsh-worktree.view-mode';
 /** Durable Client preferences: the peer mode plus its activity range. */
 export interface WorktreeViewState {
   viewMode: WorktreeViewMode;
+  /**
+   * Derive the effective mode from the current Workspace's Git readiness.
+   * Defaults to true; an explicit mode switch turns it off and persists that
+   * manual choice. Legacy persisted state without this field migrates
+   * `workspace-session` to automatic selection and keeps `worktree` manual.
+   */
+  autoMode: boolean;
   /** Bounded activity window; guard persisted values with `effectiveActivityWindow`. */
   activityWindow: ActivityWindowId;
   /**
@@ -54,6 +61,20 @@ export type WorktreeViewActions = ActionsDecl<WorktreeViewState> & {
 /** Guard persisted values before they become a visible mode. */
 export function isWorktreeViewMode(value: unknown): value is WorktreeViewMode {
   return value === 'workspace-session' || value === 'worktree';
+}
+
+/** Resolve the persisted automatic-mode flag, including legacy payloads. */
+export function isAutoViewMode(state: {
+  readonly viewMode?: unknown;
+  readonly autoMode?: unknown;
+}): boolean {
+  if (typeof state.autoMode === 'boolean') return state.autoMode;
+  return state.viewMode !== 'worktree';
+}
+
+/** Git repository states that should default to the Worktree navigation model. */
+export function isGitWorkspaceStatus(status: unknown): boolean {
+  return status === 'ready' || status === 'noLocalBranch' || status === 'noInitialCommit';
 }
 
 /** Degraded/unavailable plugin state always exposes the original DSH view. */
@@ -137,6 +158,7 @@ export interface WorkspaceLike {
   readonly workspaceId: string;
   readonly sessionIds: readonly string[];
   readonly createdAt: string;
+  readonly path?: string;
 }
 
 export interface WorkspaceListLike {

@@ -59,6 +59,9 @@ Historical and imported external Worktrees stay in place. Historical Sessions an
 
 ### Open Worktree mode
 
+The sidebar selects its mode automatically from the current Workspace by default: a Workspace where a Git repository is detected (including an initialized repository with no initial commit or local branch yet) opens Worktree mode; non-Git, missing-directory, Git-unavailable, or failed-read Workspaces stay in native DSH mode. Without a current Session, DSH recency picks the Workspace, then the first Workspace. Native mode stays visible until the read settles so a non-Git Workspace never briefly opens in Worktree mode.
+After a manual mode switch, the manual choice wins and is stored in the current browser under `clutch-dsh-worktree.view-mode`; changing Workspaces no longer changes the mode automatically. A non-Git Workspace can still be opened manually in Worktree mode from the entry to show setup guidance. A previously persisted Worktree mode remains a manual choice; the old default `workspace-session` preference migrates to automatic selection.
+
 On hosts with the native section-scroller contract, Worktree uses the same native scrolling
 layout, scrollbar skin and stable scrollbar gutter as the Workspace list. Rows share its
 horizontal insets, and the scrollbar sits 2px inside the Sidebar edge. Hosts without this
@@ -255,7 +258,12 @@ Main displays the current branch, exact Tag, or short Commit and retains its cre
 Each time **Create Worktree** opens, it checks the selected Workspace before enabling creation.
 If the directory was moved, the dialog shows the missing-directory message. Restore it and reopen the dialog to continue.
 A Git read failure, including invalid configuration, shows an error with a retry action. The original Git diagnostic
-is available in **Errors & recovery**. The dialog offers initialization commands when Git confirms that setup is incomplete.
+is available in **Errors & recovery**. The dialog offers initialization commands when Git confirms that setup is incomplete;
+the commands avoid shell-specific file writes and work in Windows and POSIX terminals.
+The Import tab applies the same readiness check before reading candidates. When Git is unavailable, the Workspace is not a
+repository, no initial commit exists, or the directory is missing, it shows the corresponding setup guidance and sends no
+candidate read. A checkout that only lacks a local branch can still import existing Worktrees. Once the selected Workspace
+is re-read as ready, the Import tab loads candidates automatically without switching tabs again.
 
 When the Workspace is a repository subdirectory, its Worktrees preserve that relative directory.
 For example, a Workspace at `/repo/packages/app` uses `<worktree-root>/packages/app` for new

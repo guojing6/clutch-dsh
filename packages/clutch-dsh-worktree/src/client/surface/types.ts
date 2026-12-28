@@ -28,6 +28,7 @@ import type {
   SessionStatusPresentation,
 } from '../session/session-view.js';
 import type { createWorktreeViewStore } from '../view/view-mode-store.js';
+import type { WorktreeViewMode } from '../view/view-mode.js';
 import type { WorktreeExpandStateStore } from '../view/worktree-expand-state.js';
 import type { ForgottenWorktree, WorktreeForkRecoveryStore } from '../session/worktree-session-fork.js';
 import type { WorktreeSessionOrderStore } from '../session/worktree-session-order.js';
@@ -63,6 +64,8 @@ export interface WorkspaceListLike {
 export interface WorktreeSurfaceInjected {
   readonly sidebarSeat?: WorkspaceSeat;
   readonly available: boolean;
+  /** Effective mode resolved by the shell overlay, including Git-aware automatic selection. */
+  readonly resolvedViewMode?: WorktreeViewMode;
   readonly openErrorSettings?: () => boolean;
   readonly openDashboard?: (record: DashboardRecord) => void;
   /** Native panel selection; Dashboard remains an overlay over the Conversation layout. */
@@ -411,6 +414,7 @@ export interface WorktreeCreateDialogProps {
   readonly readError?: WorktreeViewError;
   readonly setupStatus: WorktreeSetupStatus | undefined;
   readonly canCreate: boolean;
+  readonly canImport: boolean;
   readonly branchesLoading?: boolean;
   readonly pickerKey?: number;
   readonly mode: WorktreeRegistrationMode;

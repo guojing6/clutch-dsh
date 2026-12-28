@@ -84,6 +84,10 @@ for (const nativeScroller of [true, false]) test(`workspace slot preserves shell
     '../context/WorktreeHeroContext.js': { WorktreeHeroContext: () => null },
     '../view/SidebarViewSwitch.js': { SidebarViewSwitch: () => null },
     '../view/view-mode-dispatch.js': { registerViewModeSetter: () => {} },
+    '../view/use-worktree-view-mode.js': {
+      useWorktreeViewMode: ({ preferred }) => preferred === 'worktree' ? 'worktree' : 'workspace-session',
+    },
+    '../view/view-mode.js': { isAutoViewMode: (state) => state.autoMode === true },
     '../dashboard/WorktreeSessionSection.js': { WorktreeSectionDialogs: () => null },
   });
   const entries = [];
@@ -129,7 +133,10 @@ for (const nativeScroller of [true, false]) test(`workspace slot preserves shell
       React.createElement('footer', null, 'Worktree'),
       React.createElement('main', { 'data-conversation': true }, 'native conversation'),
       React.createElement('div', { 'data-shell-overlay': true }, React.createElement(WorktreeOverlay, {
-        useStore: (select) => select({ viewMode: mode }), available: true, manager, mountWorkspaceSidebar,
+        useStore: (select) => select({ viewMode: mode, autoMode: false }),
+        useWorkspaces: (select) => select({ items: [] }),
+        useSessions: (select) => select({ byId: {} }),
+        available: true, manager, mountWorkspaceSidebar,
         actions: { setViewMode: (next) => { mode = next; } }, t: (key) => key,
         useWorkspaceDirectoryFlow: (select) => select({ available: false, owner: {} }),
         cancelDirectoryFlow() {}, renderSlot: () => null,

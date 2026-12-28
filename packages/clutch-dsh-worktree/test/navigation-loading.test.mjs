@@ -86,6 +86,29 @@ test('real Git navigation reduces attached checkout probes from ten to four', as
   await assert.rejects(readWorkspaceNavigation(context, input), /corrupt sidecar/);
 });
 
+test('resolveRepositoryRoot normalizes non-repository and bare-repository failures', async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'resolve-root-errors-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const plain = path.join(root, 'plain');
+  const bare = path.join(root, 'bare.git');
+  await mkdir(plain);
+  execFileSync('git', ['init', '--bare', '--quiet', bare], { timeout: 10000, maxBuffer: 1024 * 1024 });
+  const adapter = new LocalGitAdapter();
+  for (const [cwd, expectedMessage] of [
+    [plain, /not a Git repository/],
+    [bare, /not a Git work tree/],
+  ]) {
+    await assert.rejects(adapter.resolveRepositoryRoot(cwd), (error) => {
+      assert.equal(error.code, 'WORKSPACE_NOT_GIT_REPOSITORY');
+      assert.match(error.message, expectedMessage);
+      assert.deepEqual(error.details.gitArgs, ['rev-parse', '--show-toplevel']);
+      assert.equal(error.details.gitExitCode, 128);
+      assert.match(error.details.gitStderr, /^fatal: /);
+      return true;
+    });
+  }
+});
+
 test('navigation uses one snapshot RPC instead of five independent reads', async () => {
   let calls = 0;
   const reader = createWorktreeViewReader({

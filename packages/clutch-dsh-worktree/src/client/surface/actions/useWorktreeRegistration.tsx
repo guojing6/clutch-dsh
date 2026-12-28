@@ -135,6 +135,9 @@ export function useWorktreeRegistration({
         : modalReadiness?.status;
   const modalCanCreate =
     !modalReadLoading && modalReadError === undefined && modalReadiness?.status === 'ready';
+  const modalImportReady =
+    !modalReadLoading && modalReadError === undefined &&
+    (modalReadiness?.status === 'ready' || modalReadiness?.status === 'noLocalBranch');
   useEffect(() => {
     if (worktreeModalWorkspaceId === undefined || modalView === undefined) return;
     if (modalReadLoading) return;
@@ -159,7 +162,7 @@ export function useWorktreeRegistration({
   }, [modalView, worktreeModalWorkspaceId, modalReadLoading]);
   const loadImportCandidates = useCallback(
     async (workspaceId: string): Promise<void> => {
-      if (manager === undefined) return;
+      if (manager === undefined || !modalImportReady) return;
       setImportCandidates((current) => ({ status: 'loading', candidates: current.candidates }));
       const guard = importCandidatesGuard.current;
       const generation = guard.begin();
@@ -187,8 +190,13 @@ export function useWorktreeRegistration({
         }
       }
     },
-    [manager],
+    [manager, modalImportReady],
   );
+  useEffect(() => {
+    if (worktreeModalMode !== 'import' || worktreeModalWorkspaceId === undefined) return;
+    if (!modalImportReady || importCandidates.status !== 'idle') return;
+    void loadImportCandidates(worktreeModalWorkspaceId);
+  }, [worktreeModalMode, worktreeModalWorkspaceId, modalImportReady, importCandidates.status, loadImportCandidates]);
 
   const closeWorktreeCreator = (force = false): void => {
     if (actionPending && !force) return;
@@ -243,13 +251,6 @@ export function useWorktreeRegistration({
   const changeWorktreeModalMode = (mode: WorktreeRegistrationMode): void => {
     if (mode !== worktreeModalMode) modalGenerationRef.current++;
     setWorktreeModalMode(mode);
-    if (
-      mode === 'import' &&
-      worktreeModalWorkspaceId !== undefined &&
-      importCandidates.status === 'idle'
-    ) {
-      void loadImportCandidates(worktreeModalWorkspaceId);
-    }
   };
   const continueWorktreeRegistration = async (
     registeredWorktree: WorktreeRecord,
@@ -304,7 +305,7 @@ export function useWorktreeRegistration({
       (!modalCanCreate || selectedBranch.length === 0 || worktreeName.length === 0)
     )
       return;
-    if (worktreeModalMode === 'import' && selectedImportCandidate === undefined) return;
+    if (worktreeModalMode === 'import' && (!modalImportReady || selectedImportCandidate === undefined)) return;
     const generation = modalGenerationRef.current;
     setActionPending(true);
     setBranchConflict(undefined);
@@ -380,6 +381,7 @@ export function useWorktreeRegistration({
     modalReadiness,
     modalSetupStatus,
     modalCanCreate,
+    modalImportReady,
     loadImportCandidates,
     closeWorktreeCreator,
     openWorktreeCreator,
