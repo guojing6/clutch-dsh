@@ -37,6 +37,8 @@ const DOMAIN_ERROR_COPY = {
   WORKTREE_SESSION_BUSY: 'error.worktreeSessionBusy',
   WORKTREE_ACTIVITY_UNAVAILABLE: 'error.worktreeActivityUnavailable',
   WORKTREE_FORGE_UNAVAILABLE: 'error.forgeUnavailable',
+  WORKTREE_PATH_INVALID: 'error.worktreePathInvalid',
+  WORKTREE_NAME_INVALID: 'error.worktreeNameInvalid',
 } as const satisfies Record<WorktreeErrorCode, WorktreeLocaleKey>;
 
 function formatWorkspaceRootMissing(error: WorktreeViewError, t: WorktreeTranslate): string {

@@ -40,6 +40,8 @@ export const WORKTREE_ERROR_CODES = Object.freeze([
   'WORKTREE_SESSION_BUSY',
   'WORKTREE_ACTIVITY_UNAVAILABLE',
   'WORKTREE_FORGE_UNAVAILABLE',
+  'WORKTREE_PATH_INVALID',
+  'WORKTREE_NAME_INVALID',
 ] as const);
 
 export type WorktreeErrorCode = (typeof WORKTREE_ERROR_CODES)[number];
@@ -204,6 +206,7 @@ export * from './session-flow.js';
 export * from './native-changes.js';
 export * from './worktree-tool-changes.js';
 export * from './tool-settings.js';
+export * from './path-settings.js';
 export * from './windows-path.js';
 
 /** Runtime-only Git health projection; this value is never persisted in the sidecar. */
@@ -422,6 +425,8 @@ export interface WorktreeManager {
     workspaceId: WorkspaceId;
     branch: string;
     newBranch?: string;
+    /** Custom name used for the Worktree folder and default branch suffix. */
+    worktreeName?: string;
     /** Create a new branch from the Workspace checkout's captured HEAD. */
     fromHead?: boolean;
     /** Observed HEAD for optimistic concurrency when creating from HEAD. */
@@ -501,6 +506,8 @@ export const WORKTREE_REMOTE_METHODS = Object.freeze([
   'getToolRuntime',
   'getToolSettings',
   'updateToolSettings',
+  'getWorktreePathSettings',
+  'updateWorktreePathSettings',
   'watchToolChanges',
   'startGitWatch',
   'watchGitChanges',
@@ -603,6 +610,7 @@ export interface WorktreeRemoteManager {
     workspaceId: WorkspaceId;
     branch: string;
     newBranch?: string;
+    worktreeName?: string;
     fromHead?: boolean;
     expectedHeadCommit?: string;
   }): Promise<WorktreeRemoteResult<WorktreeRecord>>;

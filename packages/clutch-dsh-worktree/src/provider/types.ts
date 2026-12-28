@@ -216,6 +216,8 @@ export interface GitWorktreeAdapter {
    * subdirectory Workspaces were supported; the local adapter always provides it.
    */
   resolveRepositoryRoot?(workspaceRoot: string, options?: GitCommandOptions): Promise<string>;
+  /** Read the configured Git user name used as the Orca-style branch prefix. */
+  resolveUserName?(workspaceRoot: string, options?: GitCommandOptions): Promise<string | undefined>;
   /** Resolve canonical repository identity for cross-process Git mutation locking. */
   resolveRepositoryIdentity?(workspaceRoot: string, options?: GitCommandOptions): Promise<GitRepositoryInspection>;
   /**

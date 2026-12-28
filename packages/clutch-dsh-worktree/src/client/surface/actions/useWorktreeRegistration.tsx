@@ -324,6 +324,7 @@ export function useWorktreeRegistration({
                   expectedHeadCommit: modalView?.checkout?.currentHead?.commit,
                 } : {}),
                 newBranch: worktreeName,
+                worktreeName,
               },
             })
           : await executeWorktreeAction(manager, {

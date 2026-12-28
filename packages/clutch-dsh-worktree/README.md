@@ -10,6 +10,7 @@ changes without leaving DSH. Your existing Sessions and conversation history sta
 - Find running tasks, pending approvals, and unread completions across Workspaces.
 - Review commits and diffs, share task instructions, and ask an Agent to sync a branch with its baseline.
 - Optionally enable Agent tools to delegate work and receive results in the original Session.
+- Choose where newly created Worktrees are stored in Settings.
 
 ## Installation
 
@@ -93,12 +94,26 @@ It is off by default and remembered in this browser.
 ### Create or import a Worktree
 
 1. Open the Local/Main or Worktree menu and choose **Create Worktree**.
-2. Choose a local or fetched remote base branch and a new branch name.
+2. Choose a local or fetched remote base branch (preferring `main`/`master` by default) and enter a Worktree name.
 3. Confirm to create the Worktree and open its first Session. If Forge is unavailable, the new Worktree appears in the sidebar with the Session error. Once Forge is ready, click **+** on that row to open a Session.
 
 Use **Fetch** beside remote branches when you need updated remote refs; listing branches
 does not contact remotes automatically. New Worktrees inherit committed files only.
-They are created in `<repository-root>/.agents/worktrees/clutch/wt_<id>/`.
+New Worktrees follow Orca-style creation rules: by default they are created at
+`<repository-root>/.agents/worktrees/clutch/<repository-name>/<Worktree name>/`, with the branch
+created as `<git user name>/<Worktree name>` (or just the Worktree name when no Git user name is
+configured). The Worktree name is one folder name and cannot contain path separators or spaces.
+
+You can change the location in **Settings → Worktree → General → Worktree storage directory**:
+leave it empty for the default directory; a relative path (such as `worktrees`) resolves
+against each Workspace's Git repository root; an absolute path (such as `D:\worktrees`)
+is shared by all Workspaces and can also be selected with **Browse**. **Organize by project** is
+on by default and creates new Worktrees at `<directory>/<repository-name>/<Worktree name>/`;
+turn it off to create `<directory>/<Worktree name>/`. Relative paths and absolute paths inside
+a repository receive an ignore rule when the directory is new or empty; existing directories
+keep their rules. Changes affect only Worktrees created later; existing Worktrees stay in place
+and remain manageable. Worktrees stored outside the default Worktree pool are not covered by
+official Forge recovery for missing directories, but remain usable and manageable in DSH.
 
 To bring in an existing checkout, switch the creation dialog to **Import**, choose a Worktree,
 and select **Import Worktree**. Import keeps the directory and its files in place. Only available,

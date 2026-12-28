@@ -486,7 +486,7 @@ pnpm dsh web --dump-config | grep -A 10 clutch-dsh-worktree
 Sidecar、偏好与锁仍位于用户主目录的 DSH Home；新 checkout 放在原 Workspace 范围以沿用默认权限：
 
 - **工作区 Sidecar JSON**：`$dshHome/clutch-dsh-worktree/workspaces/<workspaceId>.json`
-- **新建 Worktree 根目录**：`<repository-root>/.agents/worktrees/clutch/wt_<hex>/`；历史 Workspace 的 `.agents/clutch-worktrees/` 与 `$dshHome/clutch-dsh-worktree/worktree/wt_<hex>/` 保持原位
+- **新建 Worktree 目录**：默认按 Orca 规则为 `<repository-root>/.agents/worktrees/clutch/<仓库名>/<Worktree 名称>/`（可关闭「按项目分文件夹」省去仓库名层），可通过设置页的全局「Worktree 存放目录」覆盖（相对路径相对于仓库根、绝对路径全局共用）；分支为 `<git 用户名>/<Worktree 名称>`。历史 `<pool>/wt_<hex>`、`.agents/clutch-worktrees/` 与 `$dshHome/clutch-dsh-worktree/worktree/wt_<hex>/` 保持原位
 - **跨进程文件锁**：`$dshHome/clutch-dsh-worktree/locks/`
 
 在开发调试过程中，若遇到并发异常或需要重置本地测试数据：

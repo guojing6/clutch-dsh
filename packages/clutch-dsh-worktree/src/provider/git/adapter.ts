@@ -709,6 +709,19 @@ export class LocalGitAdapter implements GitWorktreeAdapter {
     }
   }
 
+  /** Read `git config user.name`; an unset name yields no Orca-style branch prefix. */
+  async resolveUserName(workspaceRoot: string, options: GitCommandOptions = {}): Promise<string | undefined> {
+    try {
+      const result = await this.run(['config', '--get', 'user.name'], workspaceRoot, options);
+      const name = result.stdout.trim();
+      return name.length > 0 ? name : undefined;
+    } catch (error) {
+      if (completedWithExitCode(error, 1)) return undefined;
+      if (error instanceof WorktreeProviderError) throw error;
+      throw operationError('resolve Git user name', workspaceRoot, undefined, undefined, error);
+    }
+  }
+
   /** Resolve the canonical linked-worktree and shared Git metadata identity. */
   async resolveRepositoryIdentity(workspaceRoot: string, options: GitCommandOptions = {}) {
     try {

@@ -1838,7 +1838,7 @@ test('Surface connects dashboard actions and preserves external Dashboard naviga
   assert.deepEqual(calls.shift(), [
     'creator',
     workspace,
-    { baseBranch: record.branch, newBranch: record.branch + '-2' },
+    { baseBranch: record.branch, newBranch: record.branch.split('/').at(-1) + '-2' },
   ]);
   assert.equal(selected, selection);
   props.onArchiveWorktree();

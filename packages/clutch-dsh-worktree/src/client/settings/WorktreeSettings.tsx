@@ -5,6 +5,8 @@ import { formatWorktreeViewError } from '../view/worktree-error-copy.js';
 import { worktreeDiagnostics } from './diagnostics.js';
 import styles from './settings.css';
 import { ToolSettings } from './ToolSettings.js';
+import { WorktreePathSettings } from './WorktreePathSettings.js';
+import type { WorktreePathSettingsManager } from '../../contract/path-settings.js';
 import type { WorktreeToolSettingsManager } from '../../contract/tool-settings.js';
 import { PluginAttribution } from '../PluginAttribution.js';
 import type { SessionPanelPreference } from '../dashboard/session-panel-preference.js';
@@ -18,12 +20,14 @@ export function WorktreeSettings({
   manager,
   panelPreference,
   expandState,
+  pickDirectory,
 }: {
   readonly t: WorktreeTranslate;
   readonly close: () => void;
-  readonly manager?: WorktreeToolSettingsManager;
+  readonly manager?: WorktreeToolSettingsManager & Partial<WorktreePathSettingsManager>;
   readonly panelPreference?: SessionPanelPreference;
   readonly expandState?: WorktreeExpandStateStore;
+  readonly pickDirectory?: () => Promise<string | null>;
 }) {
   const panelVisible = useSyncExternalStore(panelPreference?.subscribe ?? noopSubscribe,
     panelPreference?.getSnapshot ?? (() => true));
@@ -103,6 +107,9 @@ export function WorktreeSettings({
                   onChange={expandState.actions.setAllowMultipleWorkspaces} />
               </div>
             </section>}
+            {manager?.getWorktreePathSettings && manager?.updateWorktreePathSettings && (
+              <WorktreePathSettings manager={manager} t={t} pickDirectory={pickDirectory} />
+            )}
             <ToolSettings manager={manager} scope={{ kind: 'general' }} t={t} />
           </>
         ) : (

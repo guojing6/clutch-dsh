@@ -33,6 +33,8 @@ test('exports the approved stable error codes', () => {
     'WORKTREE_SESSION_BUSY',
     'WORKTREE_ACTIVITY_UNAVAILABLE',
     'WORKTREE_FORGE_UNAVAILABLE',
+    'WORKTREE_PATH_INVALID',
+    'WORKTREE_NAME_INVALID',
   ]);
 });
 
@@ -106,6 +108,8 @@ test('exposes the approved Manager and Remote methods', () => {
     'getToolRuntime',
     'getToolSettings',
     'updateToolSettings',
+    'getWorktreePathSettings',
+    'updateWorktreePathSettings',
     'watchToolChanges',
     'startGitWatch',
     'watchGitChanges',

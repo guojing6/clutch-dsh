@@ -574,7 +574,7 @@ test('filters archived Session ids without changing order or inputs', () => {
   assert.deepEqual(archivedSessionIds, ['archived', 'unknown']);
 });
 
-test('selects the current local branch as the default Worktree base branch', () => {
+test('selects the repository default branch as the Worktree base branch', () => {
   assert.equal(
     selectDefaultBaseBranch([
       { name: 'feature/other', isCurrent: false, checkedOut: false },
@@ -585,6 +585,13 @@ test('selects the current local branch as the default Worktree base branch', () 
   assert.equal(
     selectDefaultBaseBranch([{ name: 'feature/other', isCurrent: false, checkedOut: false }]),
     'feature/other',
+  );
+  assert.equal(
+    selectDefaultBaseBranch([
+      { name: 'feature/current', isCurrent: true, checkedOut: true },
+      { name: 'main', isCurrent: false, checkedOut: false },
+    ]),
+    'main',
   );
   assert.equal(selectDefaultBaseBranch([]), '');
   assert.equal(selectDefaultBaseBranch([
@@ -767,18 +774,18 @@ test('returns setup commands for each Git readiness state', () => {
   assert.deepEqual(worktreeSetupCommands('ready'), []);
 });
 
-test('generates an available dsh Worktree name and rolls after a collision', () => {
+test('generates an available single-segment dsh Worktree name and rolls after a collision', () => {
   const generated = [];
   const candidates = [
     '12345678-aaaa-bbbb-cccc-000000000000',
     '87654321-aaaa-bbbb-cccc-000000000000',
   ];
-  const name = createDefaultWorktreeName(['dsh/12345678', 'main'], () => {
+  const name = createDefaultWorktreeName(['dsh-12345678', 'main'], () => {
     generated.push(candidates.shift());
     return generated.at(-1);
   });
 
-  assert.equal(name, 'dsh/87654321');
+  assert.equal(name, 'dsh-87654321');
   assert.equal(generated.length, 2);
 });
 
@@ -791,6 +798,7 @@ test('generates the next available numbered name from a selected Worktree', () =
     createNumberedWorktreeName('feature-3', ['feature', 'feature-2', 'feature-3', 'feature-4']),
     'feature-5',
   );
+  assert.equal(createNumberedWorktreeName('feature/foo', ['foo', 'foo-2']), 'foo-3');
 });
 
 test('loads independent Worktree projections for every Workspace', async () => {
@@ -891,7 +899,7 @@ test('executes create, import, and remove actions through the Manager contract',
 
   const created = await executeWorktreeAction(worktreeManager, {
     type: 'createWorktree',
-    input: { workspaceId: 'ws1', branch: 'main', newBranch: 'dsh/12345678' },
+    input: { workspaceId: 'ws1', branch: 'main', newBranch: 'dsh-12345678' },
   });
   await executeWorktreeAction(worktreeManager, {
     type: 'removeWorktree',
@@ -902,14 +910,14 @@ test('executes create, import, and remove actions through the Manager contract',
     input: { workspaceId: 'ws1', absolutePath: '/tmp/external' },
   });
   assert.deepEqual(calls, [
-    ['createWorktree', { workspaceId: 'ws1', branch: 'main', newBranch: 'dsh/12345678' }],
+    ['createWorktree', { workspaceId: 'ws1', branch: 'main', newBranch: 'dsh-12345678' }],
     ['removeWorktree', { workspaceId: 'ws1', worktreeId: 'wt1', mutationToken: 'token-example' }],
     ['importWorktree', { workspaceId: 'ws1', absolutePath: '/tmp/external' }],
   ]);
   assert.deepEqual(created, {
     worktreeId: 'created',
     workspaceId: 'ws1',
-    branch: 'dsh/12345678',
+    branch: 'dsh-12345678',
     absolutePath: '/tmp/created',
     source: 'plugin',
     status: 'active',
@@ -1150,7 +1158,7 @@ test('creates a Worktree Session immediately after creating the Worktree', async
   assert.match(source, /worktreeId: registeredWorktree\.worktreeId/);
   assert.match(source, /cwd: registeredWorktree\.absolutePath/);
   assert.match(source, /t\('worktree\.name'\)/);
-  assert.match(source, /dsh\//);
+  assert.match(source, /dsh-12345678/);
 });
 
 test('renders a Main Session action alongside the Main group label', async () => {

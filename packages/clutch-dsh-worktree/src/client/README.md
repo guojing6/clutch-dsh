@@ -1045,6 +1045,19 @@ is off, the entire selection section is absent; toggling it back on retains the 
 Writes use expected values, disable concurrent edits, and preserve saved content on failure.
 Retry reloads the latest selection. Configuration changes do not invalidate Workspace projections.
 
+## Worktree storage directory setting
+
+`settings/WorktreePathSettings.tsx` renders a global directory setting in Settings → Worktree → General
+through `getWorktreePathSettings` and `updateWorktreePathSettings`. The stored value may be empty
+(the repository-local `.agents/worktrees/clutch` default), repository-relative (resolved inside each
+Workspace's Git repository), or absolute (shared by all Workspaces). The value is Host-owned and not a
+browser preference. The same view carries `organizeByProject` (default true), which creates new
+Worktrees under a repository-named subfolder. The component uses `uiWorkspace.pickDirectory()` through
+an injected `pickDirectory` prop for **Browse**; toggling **Organize by project** saves immediately.
+Writes use both previously read values as expected values, preserve the draft on failure, report
+failures through `worktreeNotifications`, and resolve the matching report on a later successful read or
+write. Saving affects new Worktrees only; existing records keep their paths.
+
 
 ## Current Session section
 
