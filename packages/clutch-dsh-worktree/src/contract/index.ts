@@ -41,6 +41,7 @@ export const WORKTREE_ERROR_CODES = Object.freeze([
   'WORKTREE_ACTIVITY_UNAVAILABLE',
   'WORKTREE_FORGE_UNAVAILABLE',
   'WORKTREE_PATH_INVALID',
+  'WORKTREE_NAME_INVALID',
 ] as const);
 
 export type WorktreeErrorCode = (typeof WORKTREE_ERROR_CODES)[number];
@@ -424,6 +425,8 @@ export interface WorktreeManager {
     workspaceId: WorkspaceId;
     branch: string;
     newBranch?: string;
+    /** Custom name used for the Worktree folder and default branch suffix. */
+    worktreeName?: string;
     /** Create a new branch from the Workspace checkout's captured HEAD. */
     fromHead?: boolean;
     /** Observed HEAD for optimistic concurrency when creating from HEAD. */
@@ -607,6 +610,7 @@ export interface WorktreeRemoteManager {
     workspaceId: WorkspaceId;
     branch: string;
     newBranch?: string;
+    worktreeName?: string;
     fromHead?: boolean;
     expectedHeadCommit?: string;
   }): Promise<WorktreeRemoteResult<WorktreeRecord>>;

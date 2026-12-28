@@ -277,9 +277,11 @@ export class WorktreeRemoteService extends TypertRemoteService {
   @Remote
   async updateWorktreePathSettings(input: {
     worktreeRoot: string;
+    organizeByProject: boolean;
     expectedWorktreeRoot: string;
+    expectedOrganizeByProject: boolean;
   }): Promise<WorktreeRemoteResult<WorktreePathSettingsView>> {
-    return project(() => this.pathSettings.update(input.worktreeRoot, input.expectedWorktreeRoot));
+    return project(() => this.pathSettings.update(input));
   }
 
   private async validateToolSettingsScope(scope: WorktreeToolSettingsScope): Promise<void> {
@@ -442,6 +444,7 @@ export class WorktreeRemoteService extends TypertRemoteService {
     readonly workspaceId: string;
     readonly branch: string;
     readonly newBranch?: string;
+    readonly worktreeName?: string;
     readonly fromHead?: boolean;
     readonly expectedHeadCommit?: string;
   }): Promise<WorktreeRemoteResult<WorktreeRecord>> {

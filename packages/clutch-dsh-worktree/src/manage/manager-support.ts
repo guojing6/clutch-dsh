@@ -13,7 +13,7 @@ import {
 import type { WorktreeManagerContext } from './manager-context.js';
 import { samePhysicalPath, sameLexicalPath } from '../provider/path-identity.js';
 import { boundSessionCwdMatchesWorktree, projectWorktreePath, worktreeWorkspaceAvailable } from '../provider/worktree-path.js';
-import { assertGeneratedPath, workspaceWorktreePool } from '../provider/generated-path.js';
+import { assertGeneratedPath } from '../provider/generated-path.js';
 
 export { samePhysicalPath };
 
@@ -223,17 +223,12 @@ export function validateGeneratedPath(
   context: WorktreeManagerContext,
   workspaceRoot: string,
   targetPath: string,
-  worktreeId: string,
-  expectedRoot?: string,
+  expectedTargetPath: string,
 ): void {
   if (isSameOrInside(workspaceRoot, path.resolve(context.dshHome)) ||
-    !sameLexicalPath(
-      path.resolve(targetPath),
-      path.join(expectedRoot ?? workspaceWorktreePool(workspaceRoot), worktreeId),
-    ) ||
-    path.basename(worktreeId) !== worktreeId) {
+    !sameLexicalPath(path.resolve(targetPath), path.resolve(expectedTargetPath))) {
     throw providerError('GIT_OPERATION_FAILED', 'Generated Worktree path is outside the allowed boundary', {
-      workspaceRoot, targetPath, worktreeId,
+      workspaceRoot, targetPath,
     });
   }
 }

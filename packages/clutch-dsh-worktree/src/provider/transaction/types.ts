@@ -4,6 +4,8 @@ export interface CreateWorktreeTransactionInput {
   readonly workspaceId: string;
   readonly workspaceRoot: string;
   readonly targetPath: string;
+  /** Configured storage root containing an optional repository-named folder. */
+  readonly storageRoot?: string;
   readonly workspacePath?: string;
   readonly worktreeId: string;
   readonly baseBranch?: string;

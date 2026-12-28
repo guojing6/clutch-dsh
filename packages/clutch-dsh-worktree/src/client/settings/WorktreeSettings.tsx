@@ -20,12 +20,14 @@ export function WorktreeSettings({
   manager,
   panelPreference,
   expandState,
+  pickDirectory,
 }: {
   readonly t: WorktreeTranslate;
   readonly close: () => void;
   readonly manager?: WorktreeToolSettingsManager & Partial<WorktreePathSettingsManager>;
   readonly panelPreference?: SessionPanelPreference;
   readonly expandState?: WorktreeExpandStateStore;
+  readonly pickDirectory?: () => Promise<string | null>;
 }) {
   const panelVisible = useSyncExternalStore(panelPreference?.subscribe ?? noopSubscribe,
     panelPreference?.getSnapshot ?? (() => true));
@@ -106,7 +108,7 @@ export function WorktreeSettings({
               </div>
             </section>}
             {manager?.getWorktreePathSettings && manager?.updateWorktreePathSettings && (
-              <WorktreePathSettings manager={manager} t={t} />
+              <WorktreePathSettings manager={manager} t={t} pickDirectory={pickDirectory} />
             )}
             <ToolSettings manager={manager} scope={{ kind: 'general' }} t={t} />
           </>

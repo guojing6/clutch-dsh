@@ -752,7 +752,7 @@ test('Settings opens Errors tab for reported entries, distinguishes reported fro
 async function pathSettingsHarness(center) {
   const source = await readFile(new URL('../src/client/settings/WorktreePathSettings.tsx', import.meta.url), 'utf8');
   return hookHarness(source, {
-    '@deepseek-ai/dsh-client-ui-primitives': { Input: 'input', Button: 'button' },
+    '@deepseek-ai/dsh-client-ui-primitives': { Input: 'input', Button: 'button', Switch: 'switch' },
     '../surface/notification-center.js': { worktreeNotifications: center },
     '../view/worktree-error-copy.js': { formatWorktreeViewError },
     '../view/worktree-view-errors.js': { toWorktreeViewError },
@@ -760,17 +760,25 @@ async function pathSettingsHarness(center) {
   });
 }
 
-test('Worktree storage directory setting loads, saves a relative path, and resets to default', async () => {
+test('Worktree storage directory setting saves, browses, toggles project folders, and resets', async () => {
   const writes = [];
   const tracked = {
-    getWorktreePathSettings: async () => ({ worktreeRoot: '' }),
+    getWorktreePathSettings: async () => ({ worktreeRoot: '', organizeByProject: true }),
     updateWorktreePathSettings: async (input) => {
       writes.push(input);
-      return { worktreeRoot: input.worktreeRoot };
+      return { worktreeRoot: input.worktreeRoot, organizeByProject: input.organizeByProject };
     },
   };
   const h = await pathSettingsHarness(worktreeNotifications);
-  const input = { manager: tracked, t: (key) => en[key] };
+  let picked = 0;
+  const input = {
+    manager: tracked,
+    t: (key) => en[key],
+    pickDirectory: async () => {
+      picked += 1;
+      return 'E:\\shared-worktrees';
+    },
+  };
   try {
     h.render('WorktreePathSettings', input);
     await Promise.resolve();
@@ -785,6 +793,9 @@ test('Worktree storage directory setting loads, saves a relative path, and reset
     assert.equal(field().props.placeholder, en['settings.worktreeRootPlaceholder']);
     assert.equal(button(en['settings.worktreeRootSave']).props.disabled, true);
     assert.equal(button(en['settings.worktreeRootReset']).props.disabled, true);
+    const organize = nodes(node).find((item) => item.type === 'switch');
+    assert.equal(organize.props.checked, true);
+    assert.equal(organize.props.label, en['settings.worktreeOrganizeByProject']);
     field().props.onChange({ currentTarget: { value: 'worktrees' } });
     node = h.render('WorktreePathSettings', input);
     assert.equal(button(en['settings.worktreeRootSave']).props.disabled, false);
@@ -792,7 +803,12 @@ test('Worktree storage directory setting loads, saves a relative path, and reset
     await Promise.resolve();
     await Promise.resolve();
     node = h.render('WorktreePathSettings', input);
-    assert.deepEqual(writes[0], { worktreeRoot: 'worktrees', expectedWorktreeRoot: '' });
+    assert.deepEqual(writes[0], {
+      worktreeRoot: 'worktrees',
+      organizeByProject: true,
+      expectedWorktreeRoot: '',
+      expectedOrganizeByProject: true,
+    });
     assert.equal(field().props.value, 'worktrees');
     assert.ok(nodes(node).some((item) => item.props?.children === en['settings.worktreeRootSaved']));
     const reset = nodes(node).find((item) => item.type === 'button' && item.props.children === en['settings.worktreeRootReset']);
@@ -801,8 +817,46 @@ test('Worktree storage directory setting loads, saves a relative path, and reset
     await Promise.resolve();
     await Promise.resolve();
     node = h.render('WorktreePathSettings', input);
-    assert.deepEqual(writes[1], { worktreeRoot: '', expectedWorktreeRoot: 'worktrees' });
+    assert.deepEqual(writes[1], {
+      worktreeRoot: '',
+      organizeByProject: true,
+      expectedWorktreeRoot: 'worktrees',
+      expectedOrganizeByProject: true,
+    });
     assert.equal(field().props.value, '');
+    assert.equal(nodes(node).find((item) => item.type === 'button' &&
+      item.props.children === en['settings.worktreeBrowse']).props.disabled, false);
+    node = h.render('WorktreePathSettings', input);
+    nodes(node).find((item) => item.type === 'button' &&
+      item.props.children === en['settings.worktreeBrowse']).props.onClick();
+    await Promise.resolve();
+    await Promise.resolve();
+    node = h.render('WorktreePathSettings', input);
+    assert.equal(picked, 1);
+    assert.equal(nodes(node).find((item) => item.type === 'input').props.value, 'E:\\shared-worktrees');
+    nodes(node).find((item) => item.type === 'button' &&
+      item.props.children === en['settings.worktreeRootSave']).props.onClick();
+    await Promise.resolve();
+    await Promise.resolve();
+    node = h.render('WorktreePathSettings', input);
+    assert.deepEqual(writes[2], {
+      worktreeRoot: 'E:\\shared-worktrees',
+      organizeByProject: true,
+      expectedWorktreeRoot: '',
+      expectedOrganizeByProject: true,
+    });
+    nodes(node).find((item) => item.type === 'switch').props.onChange(false);
+    await Promise.resolve();
+    await Promise.resolve();
+    node = h.render('WorktreePathSettings', input);
+    assert.deepEqual(writes[3], {
+      worktreeRoot: 'E:\\shared-worktrees',
+      organizeByProject: false,
+      expectedWorktreeRoot: 'E:\\shared-worktrees',
+      expectedOrganizeByProject: true,
+    });
+    assert.equal(nodes(node).find((item) => item.type === 'switch').props.checked, false);
+    assert.ok(nodes(node).some((item) => item.props?.children === en['settings.worktreeRootSaved']));
   } finally {
     h.dispose();
   }
@@ -812,7 +866,7 @@ test('Worktree storage directory errors keep the draft and report localized copy
   const diagnostics = createWorktreeDiagnostics();
   const center = createNotificationCenter(diagnostics);
   const manager = {
-    getWorktreePathSettings: async () => ({ worktreeRoot: '' }),
+    getWorktreePathSettings: async () => ({ worktreeRoot: '', organizeByProject: true }),
     updateWorktreePathSettings: async () => {
       throw Object.assign(new Error('invalid root'), { code: 'WORKTREE_PATH_INVALID', retryable: false, details: {} });
     },

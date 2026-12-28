@@ -5,12 +5,16 @@
  */
 export interface WorktreePathSettingsView {
   readonly worktreeRoot: string;
+  /** Create new Worktrees under a repository-named subfolder. */
+  readonly organizeByProject: boolean;
 }
 
 export interface WorktreePathSettingsManager {
   getWorktreePathSettings(): Promise<WorktreePathSettingsView>;
   updateWorktreePathSettings(input: {
     readonly worktreeRoot: string;
+    readonly organizeByProject: boolean;
     readonly expectedWorktreeRoot: string;
+    readonly expectedOrganizeByProject: boolean;
   }): Promise<WorktreePathSettingsView>;
 }

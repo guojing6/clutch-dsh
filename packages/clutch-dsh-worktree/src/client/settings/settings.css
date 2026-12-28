@@ -98,15 +98,59 @@
   min-width: 0;
 }
 
+.pathInputRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .pathInput {
+  flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
   box-sizing: border-box;
+}
+
+.pathBrowse {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .pathActions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.pathDivider {
+  height: 0.5px;
+  background: var(--dsw-alias-border-l4);
+}
+
+.pathToggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.pathToggleRow > div {
+  min-width: 0;
+}
+
+.pathToggleRow p {
+  margin: 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: var(--dsh-content-font-size-secondary, calc(var(--dsh-content-font-size, 14px) - 1px));
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.pathToggleRow h3 {
+  margin: 0;
+  font-size: calc(var(--dsh-content-font-size, 14px) + 2px);
+  font-weight: 600;
 }
 
 .settingsTitleRow {

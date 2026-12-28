@@ -190,10 +190,20 @@ export function createWorktreeRefreshGuard() {
   };
 }
 
-/** Prefer the branch checked out by the DSH Workspace, then fall back to any local branch. */
+/** Prefer the repository's conventional default branch, then the current local branch. */
 export function selectDefaultBaseBranch(branches: readonly BranchRecord[]): string {
-  const branch = branches.find((branch) => branch.kind !== 'remote' && branch.isCurrent)
-    ?? branches.find((branch) => branch.kind !== 'remote') ?? branches[0];
+  const local = branches.filter((branch) => branch.kind !== 'remote');
+  const remote = branches.filter((branch) => branch.kind === 'remote');
+  const named = (candidates: readonly BranchRecord[], names: readonly string[]) =>
+    names.map((name) => candidates.find((branch) => branch.name === name)).find(
+      (branch): branch is BranchRecord => branch !== undefined,
+    );
+  const branch = named(local, ['main', 'master'])
+    ?? local.find((candidate) => candidate.isCurrent)
+    ?? local[0]
+    ?? named(remote, ['origin/main', 'origin/master', 'main', 'master'])
+    ?? remote.find((candidate) => candidate.name.endsWith('/main') || candidate.name.endsWith('/master'))
+    ?? branches[0];
   return branch?.ref ?? branch?.name ?? '';
 }
 

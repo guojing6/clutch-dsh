@@ -75,6 +75,7 @@ export interface WorktreeManagerService extends WorktreeManager {
     baseBranch?: string;
     baseCommit: string;
     newBranch: string;
+    worktreeName?: string;
   }): Promise<WorktreeRecord>;
 
   /** Reconcile durable Git/sidecar operation markers for one Workspace. */

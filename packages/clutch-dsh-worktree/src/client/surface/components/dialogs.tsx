@@ -446,13 +446,14 @@ export function WorktreeCreateDialog({
                 aria-label={t('worktree.name')}
                 value={newBranch}
                 aria-invalid={branchConflict !== undefined}
-                placeholder="dsh/12345678"
+                placeholder="dsh-12345678"
                 disabled={actionPending}
                 onChange={(event) => {
                   onNewBranchChange(event.currentTarget.value);
                 }}
               />
             </label>
+            <p className={styles.message}>{t('worktree.nameHint')}</p>
             {branchConflict && <p role="status">{formatWorktreeViewError(branchConflict, t)}</p>}
             {branchConflict && <ErrorRecovery origin="inline" error={branchConflict} t={t} scope={'create-branch:' + workspace.workspaceId}
               context={workspace.title + ' · ' + newBranch} />}

@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { SessionBinding, WorktreeRecord } from '../../contract/index.js';
 import { createRepositoryFingerprint } from '../git/repository-fingerprint.js';
 import { sameLexicalPath } from '../path-identity.js';
+import { worktreeNameFromBranch } from '../worktree-naming.js';
 import { gitWorktreeRoot } from '../../contract/index.js';
 import {
   LEGACY_SIDECAR_SCHEMA_VERSION,
@@ -317,6 +318,29 @@ function normalizeWorktreeRecord(
   return normalized as unknown as WorktreeRecord;
 }
 
+function pathPartsUnder(parent: string, target: string, maxDepth = 2): string[] | undefined {
+  const relative = path.relative(path.resolve(parent), path.resolve(target));
+  if (relative === '' || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    return undefined;
+  }
+  const parts = relative.split(path.sep);
+  if (parts.length > maxDepth || parts.some((part) => part === '' || part === '.' || part === '..')) {
+    return undefined;
+  }
+  return parts;
+}
+
+function matchesGeneratedLayout(record: WorktreeRecord, checkout: string, root: string): boolean {
+  if (sameLexicalPath(checkout, path.resolve(root, record.worktreeId))) return true;
+  const parts = pathPartsUnder(root, checkout, 2);
+  if (parts === undefined) return false;
+  const leaf = parts.at(-1);
+  if (leaf === undefined) return false;
+  const branchName = worktreeNameFromBranch(record.branch);
+  if (leaf !== record.worktreeId && (branchName === undefined || leaf !== branchName)) return false;
+  return parts.length === 1 || parts[0] !== '.' && parts[0] !== '..';
+}
+
 function assertGeneratedPluginPath(
   record: WorktreeRecord,
   pathname: string,
@@ -329,17 +353,22 @@ function assertGeneratedPluginPath(
   }
   const expectedPath = path.resolve(generatedWorktreeRoot, record.worktreeId);
   const checkout = gitWorktreeRoot(record);
-  const pool = path.dirname(checkout);
+  const parent = path.dirname(checkout);
   // Syntax only: DSH's authoritative Workspace root is rechecked by Manage and
   // transaction path safety before filesystem operations; it is never copied here.
-  const workspacePool = path.basename(pool) === 'clutch-worktrees' &&
-    path.basename(path.dirname(pool)) === '.agents' && path.basename(checkout) === record.worktreeId;
-  const forgePool = path.basename(pool) === 'clutch' &&
-    path.basename(path.dirname(pool)) === 'worktrees' &&
-    path.basename(path.dirname(path.dirname(pool))) === '.agents' &&
-    path.basename(checkout) === record.worktreeId;
-  const configuredPool = trustedRoots.some((root) =>
-    sameLexicalPath(checkout, path.resolve(root, record.worktreeId)));
+  const candidates = [parent, path.dirname(parent)];
+  const workspacePoolRoot = candidates.find((candidate) =>
+    path.basename(candidate) === 'clutch-worktrees' &&
+    path.basename(path.dirname(candidate)) === '.agents');
+  const forgePoolRoot = candidates.find((candidate) =>
+    path.basename(candidate) === 'clutch' &&
+    path.basename(path.dirname(candidate)) === 'worktrees' &&
+    path.basename(path.dirname(path.dirname(candidate))) === '.agents');
+  const workspacePool = workspacePoolRoot !== undefined &&
+    matchesGeneratedLayout(record, checkout, workspacePoolRoot);
+  const forgePool = forgePoolRoot !== undefined &&
+    matchesGeneratedLayout(record, checkout, forgePoolRoot);
+  const configuredPool = trustedRoots.some((root) => matchesGeneratedLayout(record, checkout, root));
   if (!sameLexicalPath(checkout, expectedPath) && !workspacePool && !forgePool && !configuredPool) {
     throw corrupt(pathname, 'Worktree path is outside the generated DSH Home root');
   }

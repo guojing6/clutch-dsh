@@ -196,6 +196,7 @@ export async function createWorktreeTransaction(
             gitRoot,
             input.targetPath,
             await dependencies.trustedWorktreeRoots?.() ?? [],
+            input.storageRoot,
           );
           await dependencies.git.createWorktree(
             input.workspaceRoot,

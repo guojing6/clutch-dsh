@@ -10,7 +10,7 @@ function browserRandomUuid(): string {
   return `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;
 }
 
-/** Generate a short, editable default branch name without colliding with known local names. */
+/** Generate a short, editable default Worktree name without colliding with known names. */
 export function createDefaultWorktreeName(
   existingNames: Iterable<string>,
   randomUuid: () => string = browserRandomUuid,
@@ -19,7 +19,7 @@ export function createDefaultWorktreeName(
   for (let attempt = 0; attempt < 100; attempt += 1) {
     const suffix = randomUuid().replace(/[^a-z0-9]/gi, '').slice(0, 8).toLowerCase();
     if (suffix.length < 8) continue;
-    const candidate = `dsh/${suffix}`;
+    const candidate = `dsh-${suffix}`;
     if (!usedNames.has(candidate)) return candidate;
   }
   throw new Error('Unable to generate an available default Worktree name.');
@@ -31,9 +31,10 @@ export function createNumberedWorktreeName(
   existingNames: Iterable<string>,
 ): string {
   const normalizedBaseName = baseName.trim();
+  const singleSegmentName = normalizedBaseName.split('/').at(-1)?.trim() ?? '';
   const usedNames = new Set([...existingNames].map((name) => name.trim()));
-  const numberedBase = normalizedBaseName.match(/^(.*)-(\d+)$/);
-  const prefix = numberedBase?.[1] || normalizedBaseName || 'worktree';
+  const numberedBase = singleSegmentName.match(/^(.*)-(\d+)$/);
+  const prefix = numberedBase?.[1] || singleSegmentName || 'worktree';
   const parsedNumber = numberedBase === null ? 1 : Number(numberedBase[2]);
   let number = Number.isSafeInteger(parsedNumber) ? parsedNumber + 1 : 2;
 

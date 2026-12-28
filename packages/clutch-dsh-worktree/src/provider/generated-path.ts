@@ -17,10 +17,26 @@ export function resolveWorktreeRoot(repositoryRoot: string, configuredRoot: stri
 
 export function resolveWorktreeTarget(
   repositoryRoot: string,
-  worktreeId: string,
+  folderName: string,
   configuredRoot: string | undefined,
+  organizeByProject = false,
 ): string {
-  return path.join(resolveWorktreeRoot(repositoryRoot, configuredRoot), worktreeId);
+  const root = resolveWorktreeRoot(repositoryRoot, configuredRoot);
+  const base = organizeByProject ? path.join(root, path.basename(repositoryRoot)) : root;
+  return path.join(base, folderName);
+}
+
+/** One or two path segments directly below a generated pool root. */
+function relativeSegments(parent: string, target: string, maxDepth = 2): string[] | undefined {
+  const relative = path.relative(path.resolve(parent), path.resolve(target));
+  if (relative === '' || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    return undefined;
+  }
+  const parts = relative.split(path.sep);
+  if (parts.length > maxDepth || parts.some((part) => part === '' || part === '.' || part === '..')) {
+    return undefined;
+  }
+  return parts;
 }
 
 function customRootAncestors(
@@ -46,7 +62,16 @@ function customRootAncestors(
   } else {
     ancestors.push(resolvedRoot);
   }
-  ancestors.push(path.resolve(target));
+  const underRoot = relativeSegments(resolvedRoot, target, 2);
+  if (underRoot === undefined) {
+    ancestors.push(path.resolve(target));
+    return ancestors;
+  }
+  let current = resolvedRoot;
+  for (const segment of underRoot) {
+    current = path.join(current, segment);
+    ancestors.push(current);
+  }
   return ancestors;
 }
 
@@ -59,10 +84,31 @@ export function generatedPathAncestors(
 ): readonly string[] | undefined {
   const pool = workspaceWorktreePool(repositoryRoot);
   const resolvedTarget = path.resolve(target);
-  if (sameLexicalPath(path.dirname(resolvedTarget), pool))
-    return [path.join(repositoryRoot, '.agents'), path.join(repositoryRoot, '.agents', 'worktrees'), pool, resolvedTarget];
+  const defaultParts = relativeSegments(pool, resolvedTarget, 2);
+  if (defaultParts !== undefined) {
+    const ancestors = [
+      path.join(repositoryRoot, '.agents'),
+      path.join(repositoryRoot, '.agents', 'worktrees'),
+      pool,
+    ];
+    let current = pool;
+    for (const segment of defaultParts) {
+      current = path.join(current, segment);
+      ancestors.push(current);
+    }
+    return ancestors;
+  }
   const previousPool = path.join(root, '.agents', 'clutch-worktrees');
-  if (sameLexicalPath(path.dirname(resolvedTarget), previousPool)) return [path.join(root, '.agents'), previousPool, resolvedTarget];
+  const previousParts = relativeSegments(previousPool, resolvedTarget, 2);
+  if (previousParts !== undefined) {
+    const ancestors = [path.join(root, '.agents'), previousPool];
+    let current = previousPool;
+    for (const segment of previousParts) {
+      current = path.join(current, segment);
+      ancestors.push(current);
+    }
+    return ancestors;
+  }
   const legacy = path.resolve(dshHome, 'clutch-dsh-worktree', 'worktree');
   const relative = path.relative(legacy, resolvedTarget);
   const insideWorkspace = path.relative(path.resolve(root), resolvedTarget);
@@ -71,7 +117,7 @@ export function generatedPathAncestors(
     return [dshHome, path.dirname(legacy), legacy, resolvedTarget];
   for (const trusted of trustedRoots) {
     const resolvedTrusted = path.resolve(trusted);
-    if (sameLexicalPath(path.dirname(resolvedTarget), resolvedTrusted)) {
+    if (relativeSegments(resolvedTrusted, resolvedTarget, 2) !== undefined) {
       return customRootAncestors(repositoryRoot, resolvedTrusted, resolvedTarget);
     }
   }
@@ -104,22 +150,74 @@ export async function prepareWorktreePool(
   root: string,
   target: string,
   trustedRoots: readonly string[] = [],
+  storageRoot?: string,
 ): Promise<void> {
   const resolvedTarget = path.resolve(target);
-  const targetPool = path.dirname(resolvedTarget);
-  if (!sameLexicalPath(targetPool, workspaceWorktreePool(root))) {
-    if (!trustedRoots.some((trusted) => sameLexicalPath(path.resolve(trusted), targetPool))) return;
+  const defaultPool = workspaceWorktreePool(root);
+  const resolvedStorage = storageRoot !== undefined
+    ? path.resolve(storageRoot)
+    : relativeSegments(defaultPool, resolvedTarget, 2) !== undefined
+      ? defaultPool
+      : trustedRoots
+        .map((trusted) => path.resolve(trusted))
+        .find((trusted) => relativeSegments(trusted, resolvedTarget, 2) !== undefined);
+  if (resolvedStorage === undefined) return;
+  const isDefault = sameLexicalPath(resolvedStorage, defaultPool);
+  if (
+    !isDefault &&
+    !trustedRoots.some((trusted) => sameLexicalPath(path.resolve(trusted), resolvedStorage))
+  ) {
+    return;
+  }
+  await assertGeneratedPath(dshHome, root, resolvedTarget, true, root, trustedRoots);
+  let freshStorage: boolean;
+  try {
+    freshStorage = (await readdir(resolvedStorage)).length === 0;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    freshStorage = true;
+  }
+
+  if (isDefault) {
+    const shared = path.dirname(defaultPool);
+    await mkdir(path.dirname(shared), { recursive: true });
     await assertGeneratedPath(dshHome, root, resolvedTarget, true, root, trustedRoots);
-    let freshPool: boolean;
+    let createdShared = false;
     try {
-      freshPool = (await readdir(targetPool)).length === 0;
+      await mkdir(shared);
+      createdShared = true;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-      freshPool = true;
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
     }
-    await mkdir(targetPool, { recursive: true });
     await assertGeneratedPath(dshHome, root, resolvedTarget, true, root, trustedRoots);
-    const relativeToRepository = path.relative(path.resolve(root), path.resolve(targetPool));
+    if (createdShared) {
+      try {
+        await writeFile(path.join(shared, '.gitignore'), '*\n', { flag: 'wx' });
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+      }
+    }
+    await mkdir(defaultPool, { recursive: true });
+    await assertGeneratedPath(dshHome, root, resolvedTarget, true, root, trustedRoots);
+    const physicalRoot = await realpath(root);
+    const physicalPool = await realpath(defaultPool);
+    if (!sameLexicalPath(physicalPool, workspaceWorktreePool(physicalRoot))) {
+      throw providerError('WORKTREE_IDENTITY_CHANGED', 'Worktree pool escaped its Workspace', {
+        targetPath: resolvedTarget,
+      });
+    }
+    const ignore = path.join(defaultPool, '.gitignore');
+    try {
+      await writeFile(ignore, '*\n', { flag: 'wx' });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+      if ((await lstat(ignore)).isSymbolicLink() || await readFile(ignore, 'utf8') !== '*\n')
+        throw providerError('WORKTREE_STATE_CONFLICT', 'Worktree pool ignore file is not plugin-owned', { path: ignore });
+    }
+  } else {
+    await mkdir(resolvedStorage, { recursive: true });
+    await assertGeneratedPath(dshHome, root, resolvedTarget, true, root, trustedRoots);
+    const relativeToRepository = path.relative(path.resolve(root), resolvedStorage);
     if (
       relativeToRepository !== '' &&
       relativeToRepository !== '..' &&
@@ -127,14 +225,14 @@ export async function prepareWorktreePool(
       !path.isAbsolute(relativeToRepository)
     ) {
       const physicalRepository = await realpath(root);
-      const physicalPool = await realpath(targetPool);
-      if (!sameLexicalPath(physicalPool, path.resolve(physicalRepository, relativeToRepository))) {
+      const physicalStorage = await realpath(resolvedStorage);
+      if (!sameLexicalPath(physicalStorage, path.resolve(physicalRepository, relativeToRepository))) {
         throw providerError('WORKTREE_IDENTITY_CHANGED', 'Worktree pool escaped its repository', {
           targetPath: resolvedTarget,
         });
       }
-      if (freshPool) {
-        const ignore = path.join(targetPool, '.gitignore');
+      if (freshStorage) {
+        const ignore = path.join(resolvedStorage, '.gitignore');
         try {
           await writeFile(ignore, '*\n', { flag: 'wx' });
         } catch (error) {
@@ -153,38 +251,10 @@ export async function prepareWorktreePool(
         }
       }
     }
-    return;
   }
-  await assertGeneratedPath(dshHome, root, resolvedTarget);
-  const pool = workspaceWorktreePool(root);
-  const shared = path.dirname(pool);
-  await mkdir(path.dirname(shared), { recursive: true });
-  await assertGeneratedPath(dshHome, root, resolvedTarget);
-  let createdShared = false;
-  try {
-    await mkdir(shared);
-    createdShared = true;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+  const targetParent = path.dirname(resolvedTarget);
+  if (!sameLexicalPath(targetParent, resolvedStorage)) {
+    await mkdir(targetParent, { recursive: true });
   }
-  await assertGeneratedPath(dshHome, root, resolvedTarget);
-  if (createdShared) {
-    try { await writeFile(path.join(shared, '.gitignore'), '*\n', { flag: 'wx' }); } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-    }
-  }
-  await mkdir(pool, { recursive: true });
-  await assertGeneratedPath(dshHome, root, resolvedTarget);
-  const physicalRoot = await realpath(root);
-  const physicalPool = await realpath(pool);
-  if (!sameLexicalPath(physicalPool, workspaceWorktreePool(physicalRoot)))
-    throw providerError('WORKTREE_IDENTITY_CHANGED', 'Worktree pool escaped its Workspace', { targetPath: resolvedTarget });
-  const ignore = path.join(pool, '.gitignore');
-  try {
-    await writeFile(ignore, '*\n', { flag: 'wx' });
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-    if ((await lstat(ignore)).isSymbolicLink() || await readFile(ignore, 'utf8') !== '*\n')
-      throw providerError('WORKTREE_STATE_CONFLICT', 'Worktree pool ignore file is not plugin-owned', { path: ignore });
-  }
+  await assertGeneratedPath(dshHome, root, resolvedTarget, true, root, trustedRoots);
 }

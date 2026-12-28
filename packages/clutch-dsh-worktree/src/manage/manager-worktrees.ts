@@ -9,6 +9,7 @@ import { projectWorktreePath, workspacePathInWorktree, worktreeWorkspaceAvailabl
 import { assertGeneratedNameAvailable, GeneratedWorktreeNameCollision } from '../provider/generated-name.js';
 import { readWorktreeStatus } from '../provider/git/worktree-status.js';
 import { isSafeBranchName, isSafeBranchIdentity } from '../provider/git/branch-name.js';
+import { isSafeWorktreeName, orcaBranchName, worktreeNameFromBranch } from '../provider/worktree-naming.js';
 import { readBranchFacts, assertLocalWorktreeBranch, localBranchExists, findBranchIdentity, canonicalBranchIdentity } from '../provider/git/branches.js';
 import type { GitWorktreeInfo } from '../provider/types.js';
 
@@ -317,7 +318,13 @@ export async function fetchRemoteBranches(
 /** Create a Git Worktree first, then commit its external relation to the sidecar. */
 export async function createWorktree(
   context: WorktreeManagerContext,
-  input: { readonly workspaceId: WorkspaceId; readonly branch: string; readonly newBranch?: string; readonly baseCommit?: string },
+  input: {
+    readonly workspaceId: WorkspaceId;
+    readonly branch: string;
+    readonly newBranch?: string;
+    readonly worktreeName?: string;
+    readonly baseCommit?: string;
+  },
 ): Promise<WorktreeRecord> {
   let baseId = '';
   for (let attempt = 0n; ; attempt++) {
@@ -329,13 +336,26 @@ export async function createWorktree(
       return await createWorktreeAttempt(context, input, worktreeId);
     } catch (error) {
       if (!(error instanceof GeneratedWorktreeNameCollision)) throw error;
+      if (context.worktreePathSettings !== undefined || input.worktreeName !== undefined) {
+        throw providerError('WORKTREE_BRANCH_CONFLICT', 'Worktree folder is already in use', {
+          workspaceRoot: '',
+          baseBranch: input.branch,
+          branch: input.worktreeName?.trim() || input.newBranch?.trim() || '',
+        });
+      }
     }
   }
 }
 
 async function createWorktreeAttempt(
   context: WorktreeManagerContext,
-  input: { readonly workspaceId: WorkspaceId; readonly branch: string; readonly newBranch?: string; readonly baseCommit?: string },
+  input: {
+    readonly workspaceId: WorkspaceId;
+    readonly branch: string;
+    readonly newBranch?: string;
+    readonly worktreeName?: string;
+    readonly baseCommit?: string;
+  },
   worktreeId: string,
 ): Promise<WorktreeRecord> {
   const workspace = await requireWorkspace(context, input.workspaceId);
@@ -360,7 +380,10 @@ async function createWorktreeAttempt(
   }
 
   let baseBranch = input.branch.trim();
-  if (input.baseCommit !== undefined && (!isWorktreeGitCommit(input.baseCommit) || input.newBranch === undefined)) {
+  if (
+    input.baseCommit !== undefined &&
+    (!isWorktreeGitCommit(input.baseCommit) || (input.newBranch === undefined && input.worktreeName === undefined))
+  ) {
     throw providerError('GIT_OPERATION_FAILED', 'A captured commit requires a full Git hash and a new branch', {});
   }
   const detachedBase = input.baseCommit !== undefined && baseBranch === `${input.baseCommit}^{commit}`;
@@ -370,7 +393,39 @@ async function createWorktreeAttempt(
       baseBranch,
     });
   }
-  const newBranch = input.newBranch?.trim();
+  if (input.worktreeName !== undefined && typeof input.worktreeName !== 'string') {
+    throw providerError('WORKTREE_NAME_INVALID', 'A Worktree name must be a string', {
+      workspaceRoot: workspace.rootPath,
+      baseBranch,
+    });
+  }
+  const pathSettings = await context.worktreePathSettings?.read();
+  const namedLayout = pathSettings !== undefined || input.worktreeName !== undefined;
+  let newBranch = input.newBranch?.trim();
+  let folderName = worktreeId;
+  if (namedLayout) {
+    if (input.worktreeName !== undefined) {
+      const worktreeName = input.worktreeName.trim();
+      if (!isSafeWorktreeName(worktreeName)) {
+        throw providerError('WORKTREE_NAME_INVALID', 'A valid Worktree name is required', {
+          workspaceRoot: workspace.rootPath,
+          worktreeName: input.worktreeName,
+        });
+      }
+      const gitUserName = await context.git.resolveUserName?.(repositoryRoot, { signal: context.signal });
+      newBranch = orcaBranchName(worktreeName, gitUserName);
+      folderName = worktreeName;
+    } else if (newBranch !== undefined) {
+      const leaf = worktreeNameFromBranch(newBranch);
+      if (leaf === undefined) {
+        throw providerError('WORKTREE_NAME_INVALID', 'A valid Worktree name is required', {
+          workspaceRoot: workspace.rootPath,
+          worktreeName: newBranch,
+        });
+      }
+      folderName = leaf;
+    }
+  }
   if (baseBranch.length === 0) {
     throw providerError('GIT_OPERATION_FAILED', 'A base branch is required', {
       workspaceRoot: workspace.rootPath,
@@ -419,7 +474,7 @@ async function createWorktreeAttempt(
     }
   }
 
-  const configuredRoot = (await context.worktreePathSettings?.read())?.worktreeRoot ?? '';
+  const configuredRoot = pathSettings?.worktreeRoot ?? '';
   const resolvedRoot = resolveWorktreeRoot(repositoryRoot, configuredRoot);
   if (
     configuredRoot !== '' &&
@@ -433,10 +488,15 @@ async function createWorktreeAttempt(
   }
   if (configuredRoot !== '') await context.worktreePathSettings?.rememberRoot(resolvedRoot);
   const trustedRoots = await context.worktreePathSettings?.trustedRoots() ?? [];
-  const targetPath = resolveWorktreeTarget(repositoryRoot, worktreeId, configuredRoot);
+  const targetPath = resolveWorktreeTarget(
+    repositoryRoot,
+    folderName,
+    configuredRoot,
+    namedLayout && (pathSettings?.organizeByProject ?? true),
+  );
 
   // Validate the configured pool and its physical ancestors before creation.
-  validateGeneratedPath(context, repositoryRoot, targetPath, worktreeId, resolvedRoot);
+  validateGeneratedPath(context, repositoryRoot, targetPath, targetPath);
   await validatePhysicalGeneratedPath(context, repositoryRoot, targetPath, trustedRoots);
 
   // The default Workspace-sharded sidecar exposes the transaction seam. Legacy
@@ -448,6 +508,7 @@ async function createWorktreeAttempt(
       workspaceRoot: workspace.rootPath,
       targetPath,
       worktreeId,
+      storageRoot: resolvedRoot,
       ...(detachedBase ? {} : { baseBranch }),
       ...(input.baseCommit === undefined ? {} : { baseCommit: input.baseCommit }),
       newBranch,
@@ -463,7 +524,7 @@ async function createWorktreeAttempt(
     await context.git.listWorktrees(workspace.rootPath),
   );
 
-  await prepareWorktreePool(context.dshHome, repositoryRoot, targetPath, trustedRoots);
+  await prepareWorktreePool(context.dshHome, repositoryRoot, targetPath, trustedRoots, resolvedRoot);
   // Git precedes the sidecar relation commit point.
   try {
     await context.git.createWorktree(workspace.rootPath, targetPath, newBranch === undefined ? targetBranch : baseRef, newBranch);

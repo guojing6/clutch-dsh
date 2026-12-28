@@ -390,6 +390,10 @@ export function apply(ctx: Context): void {
   const viewStore = createWorktreeViewStore();
   const panelPreference = createSessionPanelPreference(createSnapshotStore);
   const expandState = createWorktreeExpandStateStore(createSnapshotStore);
+  const uiWorkspace = ctx.uiWorkspace as { pickDirectory?: () => Promise<string | null> } | undefined;
+  const pickDirectory = typeof uiWorkspace?.pickDirectory === 'function'
+    ? () => uiWorkspace.pickDirectory!()
+    : undefined;
   slots.inject('settings.section', () =>
     slots.register({
       name: 'settings.section',
@@ -397,7 +401,7 @@ export function apply(ctx: Context): void {
       order: 36,
       locale: WORKTREE_NS,
       label: () => ctx.locale.bind(WORKTREE_NS)('settings.title'),
-    }, (props) => createElement(WorktreeSettings, { ...props, manager, panelPreference, expandState })),
+    }, (props) => createElement(WorktreeSettings, { ...props, manager, panelPreference, expandState, pickDirectory })),
   );
   slots.inject('settings.section.icon', () =>
     slots.register({

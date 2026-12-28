@@ -34,6 +34,7 @@ test('exports the approved stable error codes', () => {
     'WORKTREE_ACTIVITY_UNAVAILABLE',
     'WORKTREE_FORGE_UNAVAILABLE',
     'WORKTREE_PATH_INVALID',
+    'WORKTREE_NAME_INVALID',
   ]);
 });
 

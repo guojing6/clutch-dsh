@@ -77,8 +77,10 @@ const METHODS = [
   ['getToolRuntime', undefined, { runtime: 'ready' }],
   ['getToolSettings', { scope: { kind: 'general' } }, { enabled: false, tools: [] }],
   ['updateToolSettings', { scope: { kind: 'general' }, selection: { enabled: true, tools: [] }, expected: { enabled: false, tools: [] } }, { enabled: false, tools: [] }],
-  ['getWorktreePathSettings', undefined, { worktreeRoot: '' }],
-  ['updateWorktreePathSettings', { worktreeRoot: 'worktrees', expectedWorktreeRoot: '' }, { worktreeRoot: 'worktrees' }],
+  ['getWorktreePathSettings', undefined, { worktreeRoot: '', organizeByProject: true }],
+  ['updateWorktreePathSettings', {
+    worktreeRoot: 'worktrees', organizeByProject: true, expectedWorktreeRoot: '', expectedOrganizeByProject: true,
+  }, { worktreeRoot: 'worktrees', organizeByProject: true }],
   ['getWorktreeInstructions', { workspaceId: 'ws1', worktreeId: 'wt1' }, 'Use tests'],
   ['updateWorktreeInstructions', { workspaceId: 'ws1', worktreeId: 'wt1', instructions: 'Use tests', expectedInstructions: '' }, 'Use tests'],
   ['updateWorktreeBaseBranch', { workspaceId: 'ws1', worktreeId: 'wt1', baseBranch: 'main', expectedBaseBranch: 'old' }, 'main'],

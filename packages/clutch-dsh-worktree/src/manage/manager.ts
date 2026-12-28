@@ -347,13 +347,14 @@ export class WorktreeManagerImpl implements WorktreeManagerService {
     readonly workspaceId: WorkspaceId;
     readonly branch: string;
     readonly newBranch?: string;
+    readonly worktreeName?: string;
     readonly fromHead?: boolean;
     readonly expectedHeadCommit?: string;
   }): Promise<WorktreeRecord> {
     return this.afterRecovery(async () => {
       if (!input.fromHead) return createWorktree(this.context, input);
-      if (!input.newBranch || !this.context.git.resolveCommit) {
-        throw providerError('GIT_OPERATION_FAILED', 'Creating from HEAD requires a new branch and commit resolution', {});
+      if ((!input.newBranch && !input.worktreeName) || !this.context.git.resolveCommit) {
+        throw providerError('GIT_OPERATION_FAILED', 'Creating from HEAD requires a Worktree name and commit resolution', {});
       }
       const workspace = await requireWorkspace(this.context, input.workspaceId);
       await this.context.git.validateRepository(workspace.rootPath, { signal: this.context.signal });
@@ -367,7 +368,8 @@ export class WorktreeManagerImpl implements WorktreeManagerService {
         workspaceId: input.workspaceId,
         branch: `${commit}^{commit}`,
         baseCommit: commit,
-        newBranch: input.newBranch,
+        ...(input.newBranch !== undefined ? { newBranch: input.newBranch } : {}),
+        ...(input.worktreeName !== undefined ? { worktreeName: input.worktreeName } : {}),
       });
     });
   }
@@ -377,12 +379,14 @@ export class WorktreeManagerImpl implements WorktreeManagerService {
     baseBranch?: string;
     baseCommit: string;
     newBranch: string;
+    worktreeName?: string;
   }): Promise<WorktreeRecord> {
     return this.afterRecovery(() => createWorktree(this.context, {
       workspaceId: input.workspaceId,
       branch: input.baseBranch ?? `${input.baseCommit}^{commit}`,
       baseCommit: input.baseCommit,
       newBranch: input.newBranch,
+      ...(input.worktreeName !== undefined ? { worktreeName: input.worktreeName } : {}),
     }));
   }
 

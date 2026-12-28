@@ -8,10 +8,16 @@ import { providerError } from '../provider/types.js';
 interface StoredPathSettings {
   readonly version: 1;
   readonly worktreeRoot: string;
+  readonly organizeByProject: boolean;
   readonly trustedRoots: readonly string[];
 }
 
-const EMPTY_SETTINGS: StoredPathSettings = { version: 1, worktreeRoot: '', trustedRoots: [] };
+const EMPTY_SETTINGS: StoredPathSettings = {
+  version: 1,
+  worktreeRoot: '',
+  organizeByProject: true,
+  trustedRoots: [],
+};
 
 function isInside(parent: string, candidate: string): boolean {
   const relative = path.relative(parent, candidate);
@@ -147,11 +153,13 @@ export class WorktreePathSettings {
       const data = JSON.parse(text) as {
         version?: unknown;
         worktreeRoot?: unknown;
+        organizeByProject?: unknown;
         trustedRoots?: unknown;
       };
       if (
         data.version !== 1 ||
         typeof data.worktreeRoot !== 'string' ||
+        (data.organizeByProject !== undefined && typeof data.organizeByProject !== 'boolean') ||
         !Array.isArray(data.trustedRoots) ||
         data.trustedRoots.some((root) => typeof root !== 'string' || !isFullyQualifiedAbsolute(root))
       ) {
@@ -160,6 +168,7 @@ export class WorktreePathSettings {
       return {
         version: 1,
         worktreeRoot: data.worktreeRoot,
+        organizeByProject: data.organizeByProject ?? true,
         trustedRoots: [...new Set(data.trustedRoots as string[])],
       };
     } catch (error) {
@@ -207,7 +216,10 @@ export class WorktreePathSettings {
   async read(): Promise<WorktreePathSettingsView> {
     await this.queue.catch(() => undefined);
     const settings = await this.load();
-    return { worktreeRoot: settings.worktreeRoot };
+    return {
+      worktreeRoot: settings.worktreeRoot,
+      organizeByProject: settings.organizeByProject,
+    };
   }
 
   /** Every absolute generated root that may still own an existing Worktree. */
@@ -238,13 +250,21 @@ export class WorktreePathSettings {
     });
   }
 
-  update(worktreeRoot: string, expectedWorktreeRoot: string): Promise<WorktreePathSettingsView> {
+  update(input: {
+    worktreeRoot: string;
+    organizeByProject: boolean;
+    expectedWorktreeRoot: string;
+    expectedOrganizeByProject: boolean;
+  }): Promise<WorktreePathSettingsView> {
     return this.enqueue(async () => {
       const current = await this.load();
-      if (current.worktreeRoot !== expectedWorktreeRoot) {
+      if (
+        current.worktreeRoot !== input.expectedWorktreeRoot ||
+        current.organizeByProject !== input.expectedOrganizeByProject
+      ) {
         throw providerError('WORKTREE_STATE_CONFLICT', 'Worktree path settings changed elsewhere; reload and try again', {});
       }
-      const normalized = await normalizeWorktreeRootSetting(this.dshHome, worktreeRoot);
+      const normalized = await normalizeWorktreeRootSetting(this.dshHome, input.worktreeRoot);
       const trustedRoots = [...current.trustedRoots];
       if (
         normalized !== '' &&
@@ -256,9 +276,10 @@ export class WorktreePathSettings {
       await this.write({
         version: 1,
         worktreeRoot: normalized,
+        organizeByProject: input.organizeByProject,
         trustedRoots,
       });
-      return { worktreeRoot: normalized };
+      return { worktreeRoot: normalized, organizeByProject: input.organizeByProject };
     });
   }
 }
