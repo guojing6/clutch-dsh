@@ -7,10 +7,10 @@
   "packageManager": "pnpm@10.32.1",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Cerbur/clutch-dsh.git",
+    "url": "git+https://github.com/guojing6/clutch-dsh.git",
     "directory": "packages/clutch-dsh-office"
   },
-  "homepage": "https://github.com/Cerbur/clutch-dsh/tree/main/packages/clutch-dsh-office",
+  "homepage": "https://github.com/guojing6/clutch-dsh/tree/main/packages/clutch-dsh-office",
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",

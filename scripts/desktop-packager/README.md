@@ -32,7 +32,7 @@ English notes: [README.en.md](README.en.md)。
 无需 clone clutch-dsh 或 deepseek-harness。在准备好上述环境并退出旧 App 后运行：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/scripts/desktop-packager/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/guojing6/clutch-dsh/main/scripts/desktop-packager/install.sh | bash
 ```
 
 入口浅克隆 clutch-dsh 取得配套脚本，再浅克隆 deepseek-harness 进行本机构建。分支和 tag 使用 `git clone --depth 1 --single-branch`；完整 40 位 commit SHA 使用 `git fetch --depth 1` 后 detached checkout。两份临时源码退出时自动清理。这仍是源码构建，需要上述环境，并非预编译 App 下载。
@@ -66,7 +66,7 @@ DSH_PACK_CONCURRENCY=4 ./scripts/desktop-packager/package-desktop.sh /path/to/de
 可指定安装位置和源码版本。环境变量放在管道右侧的 `bash` 前：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/scripts/desktop-packager/install.sh \
+curl -fsSL https://raw.githubusercontent.com/guojing6/clutch-dsh/main/scripts/desktop-packager/install.sh \
   | DSH_INSTALL_DIR="$HOME/Applications" DSH_SOURCE_REF=master bash
 ```
 
@@ -139,7 +139,7 @@ curl -fsSL https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/scripts/desk
   set -euo pipefail
   installer_dir="$(mktemp -d /tmp/dsh-install-entry-XXXXXX)"
   trap 'rm -rf -- "$installer_dir"' EXIT
-  curl -fsSL https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/scripts/desktop-packager/install.sh \
+  curl -fsSL https://raw.githubusercontent.com/guojing6/clutch-dsh/main/scripts/desktop-packager/install.sh \
     -o "$installer_dir/install.sh"
   bash "$installer_dir/install.sh"
 )

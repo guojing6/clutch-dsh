@@ -3,7 +3,7 @@
 # DeepSeek Harness Web Manager (dwm) Upgrader
 #
 # Quick upgrade via curl:
-#   curl -fsSL https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/scripts/dsh-web-manager/upgrade.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/guojing6/clutch-dsh/main/scripts/dsh-web-manager/upgrade.sh | bash
 
 dwm_upgrade() (
   set -euo pipefail
@@ -16,7 +16,7 @@ dwm_upgrade() (
     echo 'Environment variables:'
     echo '  DWM_REF:           clutch-dsh branch, tag, or commit (default: main)'
     echo '  DWM_INSTALL_DIR:   Target directory for dwm code (default: ~/.dwm/manager)'
-    echo '  DWM_REPO_URL:      Git repository URL (default: https://github.com/Cerbur/clutch-dsh.git)'
+    echo '  DWM_REPO_URL:      Git repository URL (default: https://github.com/guojing6/clutch-dsh.git)'
     echo '  DWM_SKIP_LINK:     Set to 1 to skip running npm link'
     exit 0
   fi
@@ -40,7 +40,7 @@ dwm_upgrade() (
 
   # 2. Determine target directories
   local install_dir="${DWM_INSTALL_DIR:-$HOME/.dwm/manager}"
-  local repo_url="${DWM_REPO_URL:-https://github.com/Cerbur/clutch-dsh.git}"
+  local repo_url="${DWM_REPO_URL:-https://github.com/guojing6/clutch-dsh.git}"
   local ref="${DWM_REF:-main}"
 
   local upgrader_tmp

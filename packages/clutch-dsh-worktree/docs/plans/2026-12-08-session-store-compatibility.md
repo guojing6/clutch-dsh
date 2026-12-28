@@ -1,4 +1,4 @@
-# Session Store compatibility for [issue #20](https://github.com/Cerbur/clutch-dsh/issues/20)
+# Session Store compatibility for [issue #20](https://github.com/guojing6/clutch-dsh/issues/20)
 
 ## Supported release
 

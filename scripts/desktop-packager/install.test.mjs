@@ -130,7 +130,7 @@ test('piped installer shallow-clones selected refs and builds without stdin', (t
   assert.equal(result.status, 0, result.stderr);
   assert.match(
     readFileSync(join(root, 'requests'), 'utf8'),
-    /clone --depth 1 --single-branch --branch pinned-packager https:\/\/github.com\/Cerbur\/clutch-dsh.git/,
+    /clone --depth 1 --single-branch --branch pinned-packager https:\/\/github.com\/guojing6\/clutch-dsh.git/,
   );
   assert.match(
     readFileSync(join(root, 'requests'), 'utf8'),

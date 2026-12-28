@@ -124,10 +124,10 @@ Create `package.json` with the following concrete shape. The DSH host packages s
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Cerbur/clutch-dsh.git",
+    "url": "git+https://github.com/guojing6/clutch-dsh.git",
     "directory": "packages/clutch-dsh-fireworks"
   },
-  "homepage": "https://github.com/Cerbur/clutch-dsh/tree/main/packages/clutch-dsh-fireworks",
+  "homepage": "https://github.com/guojing6/clutch-dsh/tree/main/packages/clutch-dsh-fireworks",
   "packageManager": "pnpm@10.32.1",
   "keywords": ["deepseek-harness", "dsh", "dsh-plugin", "fireworks", "celebration"],
   "type": "module",

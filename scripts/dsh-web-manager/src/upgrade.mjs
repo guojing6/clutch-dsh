@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
 export const DEFAULT_UPGRADE_URL =
-  'https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/scripts/dsh-web-manager/upgrade.sh';
+  'https://raw.githubusercontent.com/guojing6/clutch-dsh/main/scripts/dsh-web-manager/upgrade.sh';
 
 /**
  * Execute dwm upgrade via GitHub upgrade script.

@@ -103,7 +103,7 @@ dsh web
 
 ### Git 依赖与 pnpm 构建脚本授权
 
-awesome-dsh-plugin 生成的 `github:Cerbur/clutch-dsh#path:/packages/clutch-dsh-worktree` 是源码 Git
+awesome-dsh-plugin 生成的 `github:guojing6/clutch-dsh#path:/packages/clutch-dsh-worktree` 是源码 Git
 依赖。安装时 pnpm 会执行 package 的 `prepare` 生成 `lib/`，因此这条路径不是预构建安装。构建脚本
 授权属于安装方的 `pnpm-workspace.yaml`，不能由插件自身绕过。
 
@@ -113,7 +113,7 @@ awesome-dsh-plugin 生成的 `github:Cerbur/clutch-dsh#path:/packages/clutch-dsh
 
 ```yaml
 allowBuilds:
-  '@cerbur/clutch-dsh-worktree@git+https://github.com/Cerbur/clutch-dsh#<resolved-commit>&path:/packages/clutch-dsh-worktree': true
+  '@cerbur/clutch-dsh-worktree@git+https://github.com/guojing6/clutch-dsh#<resolved-commit>&path:/packages/clutch-dsh-worktree': true
 ```
 
 `<resolved-commit>`、Git URL 和 path 必须以 pnpm 错误提示打印的值为准；只写

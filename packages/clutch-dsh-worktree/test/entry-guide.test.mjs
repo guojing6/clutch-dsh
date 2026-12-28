@@ -215,7 +215,7 @@ test('keeps the guide open while using its attribution card and dismisses the ca
     const card = mounted.bubble.querySelector('[role="dialog"]');
     assert.match(card.textContent, /This component comes from/);
     const link = card.querySelector('a');
-    assert.equal(link.href, 'https://github.com/Cerbur/clutch-dsh');
+    assert.equal(link.href, 'https://github.com/guojing6/clutch-dsh');
     await React.act(async () => link.dispatchEvent(new win.Event('pointerdown', { bubbles: true })));
     assert.deepEqual(mounted.dismissed, []);
     await React.act(async () => link.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));

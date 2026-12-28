@@ -35,13 +35,13 @@ It provides service daemonization, argument persistence, one-step repository bui
 Install directly from GitHub via curl:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/scripts/dsh-web-manager/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/guojing6/clutch-dsh/main/scripts/dsh-web-manager/install.sh | bash
 ```
 
 To also specify your local DeepSeek Harness repository path at install time:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/scripts/dsh-web-manager/install.sh | bash -s -- /path/to/deepseek-harness
+curl -fsSL https://raw.githubusercontent.com/guojing6/clutch-dsh/main/scripts/dsh-web-manager/install.sh | bash -s -- /path/to/deepseek-harness
 ```
 
 ### Option 2: Local npm Link

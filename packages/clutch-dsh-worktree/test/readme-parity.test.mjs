@@ -44,7 +44,7 @@ test('keeps English and Chinese plugin READMEs structurally aligned', async () =
   ]);
   const repositoryInstall = indexOfAny(readme, [
     'pnpm --filter @cerbur/clutch-dsh-worktree build',
-    'github:Cerbur/clutch-dsh#path:/packages/clutch-dsh-worktree',
+    'github:guojing6/clutch-dsh#path:/packages/clutch-dsh-worktree',
   ]);
   assert.ok(npmInstall >= 0);
   assert.ok(repositoryInstall > npmInstall);

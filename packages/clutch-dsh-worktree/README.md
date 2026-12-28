@@ -1,4 +1,4 @@
-[English](https://github.com/Cerbur/clutch-dsh/blob/main/packages/clutch-dsh-worktree/README.md) | [简体中文](https://github.com/Cerbur/clutch-dsh/blob/main/packages/clutch-dsh-worktree/README.zh.md)
+[English](https://github.com/guojing6/clutch-dsh/blob/main/packages/clutch-dsh-worktree/README.md) | [简体中文](https://github.com/guojing6/clutch-dsh/blob/main/packages/clutch-dsh-worktree/README.zh.md)
 
 # @cerbur/clutch-dsh-worktree
 
@@ -37,19 +37,19 @@ dsh plugin --profile web add /absolute/path/to/clutch-dsh/packages/clutch-dsh-wo
 ```
 
 Keep the checkout and its dependencies available while linked. See the
-[development guide](https://github.com/Cerbur/clutch-dsh/blob/main/packages/clutch-dsh-worktree/docs/DEVELOPMENT.md) for DSH source setup, local iteration, and optional GitHub source installation.
+[development guide](https://github.com/guojing6/clutch-dsh/blob/main/packages/clutch-dsh-worktree/docs/DEVELOPMENT.md) for DSH source setup, local iteration, and optional GitHub source installation.
 
 ## Features
 
 | Feature | Preview | What it does |
 | --- | --- | --- |
-| **Worktree navigation** | <img src="https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-en.png" width="420" alt="First-use hint pointing to the branch button in the Workspace toolbar"> | Open Worktree from the Workspace toolbar to browse Sessions by checkout and filter by activity. |
-| **Create and import** | <img src="https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-import.png" width="420" alt="Worktree creation and import"> | Start from a local or fetched remote branch, or bring an existing Worktree into the view without moving its files. |
-| **Dashboard** | <img src="https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-dashboard.png" width="420" alt="Worktree Dashboard"> | See Sessions, shared instructions, baseline relationships, and lifecycle actions in one place. |
-| **Git & Changes** | <img src="https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-git-reviewer.png" width="420" alt="Commits, changed files, and diff"> | Review baseline comparisons, individual or multiple commits, and uncommitted changes. |
-| **Baseline synchronization** | <img src="https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-baseline-sync.png" width="420" alt="Rebase or Merge baseline"> | Choose Rebase or Merge baseline and launch an Agent task in the Worktree. |
-| **Agent steer feedback** | <img src="https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-agent-steer.jpg" width="420" alt="Agent steer receipt above the input"> | See incoming Agent steer messages and their delivery state. |
-| **Agent tools (Experimental)** | <img src="https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-worktree-tool.png" width="420" alt="Agent tool settings"> | Enable delegation tools on demand or automatically for selected Worktrees. |
+| **Worktree navigation** | <img src="https://raw.githubusercontent.com/guojing6/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-en.png" width="420" alt="First-use hint pointing to the branch button in the Workspace toolbar"> | Open Worktree from the Workspace toolbar to browse Sessions by checkout and filter by activity. |
+| **Create and import** | <img src="https://raw.githubusercontent.com/guojing6/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-import.png" width="420" alt="Worktree creation and import"> | Start from a local or fetched remote branch, or bring an existing Worktree into the view without moving its files. |
+| **Dashboard** | <img src="https://raw.githubusercontent.com/guojing6/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-dashboard.png" width="420" alt="Worktree Dashboard"> | See Sessions, shared instructions, baseline relationships, and lifecycle actions in one place. |
+| **Git & Changes** | <img src="https://raw.githubusercontent.com/guojing6/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-git-reviewer.png" width="420" alt="Commits, changed files, and diff"> | Review baseline comparisons, individual or multiple commits, and uncommitted changes. |
+| **Baseline synchronization** | <img src="https://raw.githubusercontent.com/guojing6/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-baseline-sync.png" width="420" alt="Rebase or Merge baseline"> | Choose Rebase or Merge baseline and launch an Agent task in the Worktree. |
+| **Agent steer feedback** | <img src="https://raw.githubusercontent.com/guojing6/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-agent-steer.jpg" width="420" alt="Agent steer receipt above the input"> | See incoming Agent steer messages and their delivery state. |
+| **Agent tools (Experimental)** | <img src="https://raw.githubusercontent.com/guojing6/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-worktree-tool.png" width="420" alt="Agent tool settings"> | Enable delegation tools on demand or automatically for selected Worktrees. |
 
 ## Usage
 
@@ -241,7 +241,7 @@ titles, branches, and paths keep their original values.
 ## Development
 
 Source setup, code architecture, tool contracts, and contributor checks live in the
-[development guide](https://github.com/Cerbur/clutch-dsh/blob/main/packages/clutch-dsh-worktree/docs/DEVELOPMENT.md). Coding agents should start with [AGENTS.md](https://github.com/Cerbur/clutch-dsh/blob/main/packages/clutch-dsh-worktree/AGENTS.md).
+[development guide](https://github.com/guojing6/clutch-dsh/blob/main/packages/clutch-dsh-worktree/docs/DEVELOPMENT.md). Coding agents should start with [AGENTS.md](https://github.com/guojing6/clutch-dsh/blob/main/packages/clutch-dsh-worktree/AGENTS.md).
 
 ## Uninstall
 

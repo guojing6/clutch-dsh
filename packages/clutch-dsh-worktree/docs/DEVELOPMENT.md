@@ -444,7 +444,7 @@ pnpm dsh plugin --profile web remove @cerbur/clutch-dsh-worktree
 当通过 `awesome-dsh-plugin` 插件市场条目安装源码时，安装命令如下：
 
 ```bash
-dsh plugin --profile web add "github:Cerbur/clutch-dsh#path:/packages/clutch-dsh-worktree"
+dsh plugin --profile web add "github:guojing6/clutch-dsh#path:/packages/clutch-dsh-worktree"
 ```
 
 这是源码 Git 依赖而非预构建 npm 包，其 `prepare` 生命周期会运行 `pnpm run build` 生成 `lib/`。
@@ -455,7 +455,7 @@ dsh plugin --profile web add "github:Cerbur/clutch-dsh#path:/packages/clutch-dsh
 
 ```yaml
 allowBuilds:
-  '@cerbur/clutch-dsh-worktree@git+https://github.com/Cerbur/clutch-dsh#<resolved-commit>&path:/packages/clutch-dsh-worktree': true
+  '@cerbur/clutch-dsh-worktree@git+https://github.com/guojing6/clutch-dsh#<resolved-commit>&path:/packages/clutch-dsh-worktree': true
 ```
 
 **注意事项：**

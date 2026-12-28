@@ -1,4 +1,4 @@
-[English](https://github.com/Cerbur/clutch-dsh/blob/main/packages/clutch-dsh-worktree/README.md) | [简体中文](https://github.com/Cerbur/clutch-dsh/blob/main/packages/clutch-dsh-worktree/README.zh.md)
+[English](https://github.com/guojing6/clutch-dsh/blob/main/packages/clutch-dsh-worktree/README.md) | [简体中文](https://github.com/guojing6/clutch-dsh/blob/main/packages/clutch-dsh-worktree/README.zh.md)
 
 # @cerbur/clutch-dsh-worktree
 
@@ -37,19 +37,19 @@ dsh plugin --profile web add /absolute/path/to/clutch-dsh/packages/clutch-dsh-wo
 ```
 
 链接期间请保留 checkout 及其依赖。DSH 源码准备、本地迭代和可选的 GitHub 源码安装方式
-见[开发指南](https://github.com/Cerbur/clutch-dsh/blob/main/packages/clutch-dsh-worktree/docs/DEVELOPMENT.md)。
+见[开发指南](https://github.com/guojing6/clutch-dsh/blob/main/packages/clutch-dsh-worktree/docs/DEVELOPMENT.md)。
 
 ## 功能
 
 | 功能 | 预览 | 说明 |
 | --- | --- | --- |
-| **Worktree 导航** | <img src="https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-zh.png" width="420" alt="首次引导指向 Workspace 工具栏中的分支按钮"> | 从 Workspace 工具栏打开 Worktree，按工作目录浏览会话，并按活跃时间筛选。 |
-| **创建与导入** | <img src="https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-import.png" width="420" alt="创建与导入 Worktree"> | 从本地或已获取的远端分支开始，或接入已有 Worktree，无需移动文件。 |
-| **Dashboard** | <img src="https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-dashboard.png" width="420" alt="Worktree Dashboard"> | 集中查看会话、共享指引、基线关系和生命周期操作。 |
-| **Git 与变更** | <img src="https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-git-reviewer.png" width="420" alt="提交、变更文件与差异"> | 查看基线对比、单个或多个提交，以及未提交的改动。 |
-| **同步基线** | <img src="https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-baseline-sync.png" width="420" alt="Rebase 或 Merge baseline"> | 选择 Rebase 或 Merge baseline，在 Worktree 中启动 Agent 任务。 |
-| **Agent steer 提示** | <img src="https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-agent-steer.jpg" width="420" alt="输入框上方的 Agent steer 接收记录"> | 查看传入的 Agent steer 消息及其投递状态。 |
-| **Agent 工具（实验性）** | <img src="https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-worktree-tool.png" width="420" alt="Agent 工具设置"> | 按需启用委派工具，或为选定 Worktree 配置自动启用。 |
+| **Worktree 导航** | <img src="https://raw.githubusercontent.com/guojing6/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-zh.png" width="420" alt="首次引导指向 Workspace 工具栏中的分支按钮"> | 从 Workspace 工具栏打开 Worktree，按工作目录浏览会话，并按活跃时间筛选。 |
+| **创建与导入** | <img src="https://raw.githubusercontent.com/guojing6/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-import.png" width="420" alt="创建与导入 Worktree"> | 从本地或已获取的远端分支开始，或接入已有 Worktree，无需移动文件。 |
+| **Dashboard** | <img src="https://raw.githubusercontent.com/guojing6/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-dashboard.png" width="420" alt="Worktree Dashboard"> | 集中查看会话、共享指引、基线关系和生命周期操作。 |
+| **Git 与变更** | <img src="https://raw.githubusercontent.com/guojing6/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-git-reviewer.png" width="420" alt="提交、变更文件与差异"> | 查看基线对比、单个或多个提交，以及未提交的改动。 |
+| **同步基线** | <img src="https://raw.githubusercontent.com/guojing6/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-baseline-sync.png" width="420" alt="Rebase 或 Merge baseline"> | 选择 Rebase 或 Merge baseline，在 Worktree 中启动 Agent 任务。 |
+| **Agent steer 提示** | <img src="https://raw.githubusercontent.com/guojing6/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-agent-steer.jpg" width="420" alt="输入框上方的 Agent steer 接收记录"> | 查看传入的 Agent steer 消息及其投递状态。 |
+| **Agent 工具（实验性）** | <img src="https://raw.githubusercontent.com/guojing6/clutch-dsh/main/packages/clutch-dsh-worktree/assets/screenshots/screenshots-worktree-tool.png" width="420" alt="Agent 工具设置"> | 按需启用委派工具，或为选定 Worktree 配置自动启用。 |
 
 ## 使用
 
@@ -209,8 +209,8 @@ Worktree 在每个配置档首次加载时，会尝试启用一次已安装且�
 
 ## 开发
 
-源码准备、代码架构、工具契约和贡献检查见[开发指南](https://github.com/Cerbur/clutch-dsh/blob/main/packages/clutch-dsh-worktree/docs/DEVELOPMENT.md)。
-Coding agent 请从 [AGENTS.md](https://github.com/Cerbur/clutch-dsh/blob/main/packages/clutch-dsh-worktree/AGENTS.md) 开始阅读。
+源码准备、代码架构、工具契约和贡献检查见[开发指南](https://github.com/guojing6/clutch-dsh/blob/main/packages/clutch-dsh-worktree/docs/DEVELOPMENT.md)。
+Coding agent 请从 [AGENTS.md](https://github.com/guojing6/clutch-dsh/blob/main/packages/clutch-dsh-worktree/AGENTS.md) 开始阅读。
 
 ## 卸载
 

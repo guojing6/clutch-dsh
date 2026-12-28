@@ -35,13 +35,13 @@
 在终端中执行以下命令即可全自动安装并配置：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/scripts/dsh-web-manager/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/guojing6/clutch-dsh/main/scripts/dsh-web-manager/install.sh | bash
 ```
 
 也可以在安装时直接指定本地 DeepSeek Harness 仓库目录：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Cerbur/clutch-dsh/main/scripts/dsh-web-manager/install.sh | bash -s -- /path/to/deepseek-harness
+curl -fsSL https://raw.githubusercontent.com/guojing6/clutch-dsh/main/scripts/dsh-web-manager/install.sh | bash -s -- /path/to/deepseek-harness
 ```
 
 ### 方式二：本地全局链接

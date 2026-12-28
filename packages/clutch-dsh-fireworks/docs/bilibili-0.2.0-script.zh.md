@@ -275,7 +275,7 @@ dsh web
 安装命令获取 npm 当前可用版本，视频展示版本为 Fireworks 0.2.0。
 
 项目与详细说明：
-https://github.com/Cerbur/clutch-dsh/tree/main/packages/clutch-dsh-fireworks
+https://github.com/guojing6/clutch-dsh/tree/main/packages/clutch-dsh-fireworks
 
 你会给任务完成设计什么动画？欢迎在评论区留个创意。
 ```

@@ -27,11 +27,11 @@ dsh_desktop_install() (
   local ref="${DSH_PACKAGER_REF:-main}"
   if [[ "$ref" =~ ^[0-9a-fA-F]{40}$ ]]; then
     git init --quiet "$installer_tmp/packager"
-    git -C "$installer_tmp/packager" fetch --depth 1 https://github.com/Cerbur/clutch-dsh.git "$ref"
+    git -C "$installer_tmp/packager" fetch --depth 1 https://github.com/guojing6/clutch-dsh.git "$ref"
     git -C "$installer_tmp/packager" checkout --quiet --detach FETCH_HEAD
   else
     git clone --depth 1 --single-branch --branch "$ref" \
-      https://github.com/Cerbur/clutch-dsh.git "$installer_tmp/packager"
+      https://github.com/guojing6/clutch-dsh.git "$installer_tmp/packager"
   fi
   local entry="$installer_tmp/packager/scripts/desktop-packager/package-desktop.sh"
   for file in package-desktop.sh local-app.mjs trash-app.mjs patch-edit-menu.mjs extension-overlay.mjs extension-runtime.mjs renderer/plugin-manager.html renderer/plugin-manager.js renderer/plugin-manager.css; do

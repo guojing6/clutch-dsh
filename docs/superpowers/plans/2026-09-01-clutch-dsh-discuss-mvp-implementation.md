@@ -102,10 +102,10 @@ Create `packages/clutch-dsh-discuss/package.json` with the exact runtime and dev
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Cerbur/clutch-dsh.git",
+    "url": "git+https://github.com/guojing6/clutch-dsh.git",
     "directory": "packages/clutch-dsh-discuss"
   },
-  "homepage": "https://github.com/Cerbur/clutch-dsh/tree/main/packages/clutch-dsh-discuss",
+  "homepage": "https://github.com/guojing6/clutch-dsh/tree/main/packages/clutch-dsh-discuss",
   "packageManager": "pnpm@10.32.1",
   "keywords": [
     "deepseek-harness",

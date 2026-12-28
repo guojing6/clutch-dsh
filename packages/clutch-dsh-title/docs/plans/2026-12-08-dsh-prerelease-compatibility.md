@@ -195,4 +195,4 @@ existing DSH source/profile. Temporary runtime processes have been collected.
 ## Upstream references
 
 - [Session Store package migration](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/dsh-v0.2.3-alpha.4/docs/upgrade-guide/v0.2.3-alpha.3/session-store-package/guide.md)
-- [Issue #20](https://github.com/Cerbur/clutch-dsh/issues/20)
+- [Issue #20](https://github.com/guojing6/clutch-dsh/issues/20)
